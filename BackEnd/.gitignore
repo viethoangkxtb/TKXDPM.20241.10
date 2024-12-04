@@ -3,7 +3,7 @@ src/Aims.Application/obj/
 src/Aims.Api/obj/
 src/Aims.Infrastructure/obj/
 src/Aims.Domain/obj/
-
+src/InterbankSubsystem/obj/
 # Thư mục bin (chứa các file build output)
 bin/
 
