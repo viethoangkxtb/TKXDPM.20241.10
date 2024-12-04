@@ -1,0 +1,79 @@
+// src/App.tsx
+import React, { Suspense } from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import MainLayout from './layouts/MainLayout'
+import Home from './pages/Home'
+import ProductDetail from './pages/ProductDetail'
+import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import PaymentResult from './pages/PaymentResult'
+import Login from './pages/auth/Login'
+import Register from './pages/auth/Register'
+import NotFound from './pages/NotFound'
+import ProductList from './pages/ProductList'
+
+// Lazy load các trang ít truy cập
+const Profile = React.lazy(() => import('./pages/Profile'))
+const Orders = React.lazy(() => import('./pages/Orders'))
+const Wishlist = React.lazy(() => import('./pages/Wishlist'))
+
+// Loading component
+const LoadingFallback = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+  </div>
+)
+
+function App() {
+  return (
+    <Router>
+      <Routes>
+        {/* Auth routes */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        
+        {/* Main layout routes */}
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<Home />} />
+          <Route path="product/:id" element={<ProductDetail />} />
+          <Route path="cart" element={<Cart />} />
+          <Route path="checkout" element={<Checkout />} />
+          <Route path="payment-result" element={<PaymentResult />} />
+          
+          {/* Protected routes - wrap with Suspense */}
+          <Route path="profile" 
+            element={
+              <Suspense fallback={<LoadingFallback />}>
+                <Profile />
+              </Suspense>
+            } 
+          />
+          <Route path="orders" 
+            element={
+              <Suspense fallback={<LoadingFallback />}>
+                <Orders />
+              </Suspense>
+            } 
+          />
+          <Route path="wishlist" 
+            element={
+              <Suspense fallback={<LoadingFallback />}>
+                <Wishlist />
+              </Suspense>
+            } 
+          />
+
+          {/* Categories */}
+          <Route path="category">
+            <Route path=":categoryId" element={<ProductList />} />
+          </Route>
+
+          {/* 404 */}
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Router>
+  )
+}
+
+export default App
