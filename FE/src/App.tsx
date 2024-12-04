@@ -2,6 +2,7 @@
 import React, { Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
+import { AdminLayout } from './pages/admin/AdminLayout'
 import Home from './pages/Home'
 import ProductDetail from './pages/ProductDetail'
 import Cart from './pages/Cart'
@@ -11,6 +12,12 @@ import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import NotFound from './pages/NotFound'
 import ProductList from './pages/ProductList'
+
+// Admin pages
+import { Dashboard } from './pages/admin/Dashboard'
+import { Products } from './pages/admin/Products'
+import { Users } from './pages/admin/Users'
+
 
 // Lazy load các trang ít truy cập
 const Profile = React.lazy(() => import('./pages/Profile'))
@@ -31,6 +38,14 @@ function App() {
         {/* Auth routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        
+        {/* Admin routes */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="products" element={<Products />} />
+          <Route path="users" element={<Users />} />
+          <Route path="orders" element={<Orders />} />
+        </Route>
         
         {/* Main layout routes */}
         <Route path="/" element={<MainLayout />}>
