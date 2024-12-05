@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Aims.Infrastructure.Jwt
+namespace Aims.Application.Jwt
 {
     public static class Extentions
     {

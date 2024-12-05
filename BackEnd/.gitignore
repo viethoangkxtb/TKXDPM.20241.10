@@ -4,6 +4,10 @@ src/Aims.Api/obj/
 src/Aims.Infrastructure/obj/
 src/Aims.Domain/obj/
 src/InterbankSubsystem/obj/
+tests/Aims.Application.Tests/obj/
+tests/Aims.Api.Tests/obj/
+tests/Aims.Infrastructure.Tests/obj/
+tests/Aims.Domain.Tests/obj/
 # Thư mục bin (chứa các file build output)
 bin/
 
