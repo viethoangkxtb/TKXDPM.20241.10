@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Aims.Infrastructure.Jwt
+namespace Aims.Application.Jwt
 {
     public class JwtMiddleware(IJwtBuilder jwtBuilder) : IMiddleware
     {

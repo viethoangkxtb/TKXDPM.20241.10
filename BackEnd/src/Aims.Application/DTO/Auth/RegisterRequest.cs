@@ -1,4 +1,4 @@
-﻿namespace Aims.Api.Models.Auth
+﻿namespace Aims.Application.DTO.Auth
 {
     public class RegisterRequest
     {

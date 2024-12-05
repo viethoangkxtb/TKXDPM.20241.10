@@ -2,7 +2,7 @@
 using System.Security.Cryptography;
 
 
-namespace Aims.Infrastructure.Jwt
+namespace Aims.Application.Jwt
 {
     public class Encryptor : IEncryptor
     {

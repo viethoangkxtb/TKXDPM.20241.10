@@ -6,6 +6,7 @@ var Conf = builder.Configuration;
 
 builder.Services
     .AddInfrastructureServices(builder.Configuration)
+    .AddApplicationServices(builder.Configuration)
     .AddApiServices(builder.Configuration);
 
 builder.Services.AddControllers();

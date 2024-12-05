@@ -3,7 +3,7 @@ using Aims.Infrastructure.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
-using Aims.Infrastructure.Jwt;
+using Aims.Application.Jwt;
 
 
 namespace Aims.Infrastructure

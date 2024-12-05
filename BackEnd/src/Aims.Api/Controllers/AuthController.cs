@@ -1,5 +1,6 @@
-﻿using Aims.Api.Models.Auth;
-using Aims.Infrastructure.Jwt;
+﻿using Aims.Application.DTO.Auth;
+using Aims.Application.Services.Auth;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Aims.Api.Controllers
@@ -8,36 +9,37 @@ namespace Aims.Api.Controllers
     [Route("api/auth")]
     public class AuthController: ControllerBase
     {
-        private readonly IJwtBuilder _jwtBuilder;
-        private readonly IEncryptor _encryptor;
-
-        // Constructor with all dependencies
-        public AuthController(IJwtBuilder jwtBuilder, IEncryptor encryptor)
+        private readonly IAuthenticationService _authService;
+        public AuthController(IAuthenticationService authService) 
         {
-            _jwtBuilder = jwtBuilder;
-            _encryptor = encryptor;
+            _authService = authService; 
         }
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
-            var token = _jwtBuilder.GetToken(Guid.NewGuid());
-            return Ok(token);
+            try
+            {
+                var token = await _authService.Login(request);
+                return Ok(token);
+            }
+            catch (ValidationException ex)
+            {
+                return BadRequest(ex.Errors);
+            }
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
-            if (string.IsNullOrWhiteSpace(request.Password))
+            try
             {
-                return BadRequest("Password is required");
+                var hash = await _authService.Register(request);
+                return Ok(hash);
             }
-            if (request.Password != request.ConfirmPassword)
+            catch (ValidationException ex)
             {
-                return BadRequest("Password and Confirm Password do not match");
+                return BadRequest(ex.Errors);
             }
-            var salt = _encryptor.GetSalt();
-            var hash = _encryptor.GetHash(request.Password, salt);
-            return Ok(hash);
         }
     }
 }

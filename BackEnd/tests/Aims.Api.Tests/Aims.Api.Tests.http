@@ -1,0 +1,6 @@
+@Aims.Api.Tests_HostAddress = http://localhost:5178
+
+GET {{Aims.Api.Tests_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
