@@ -39,6 +39,10 @@ namespace Aims.Infrastructure.Data.Configurations
             builder.HasOne(o => o.Invoice)
                 .WithOne(i => i.Order)
                 .HasForeignKey<Invoice>(i => i.OrderId);
+
+            builder.HasOne(o => o.User)
+            .WithMany(u => u.Orders)
+            .HasForeignKey(o => o.UserId);
         }
     }
 }

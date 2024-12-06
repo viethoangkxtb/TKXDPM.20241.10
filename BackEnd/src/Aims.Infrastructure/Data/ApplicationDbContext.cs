@@ -31,6 +31,8 @@ namespace Aims.Infrastructure.Data
         public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
 
         public DbSet<User> Users => Set<User>();
+        public DbSet<Cart> Carts => Set<Cart>();
+        public DbSet<CartItem> CartItems => Set<CartItem>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

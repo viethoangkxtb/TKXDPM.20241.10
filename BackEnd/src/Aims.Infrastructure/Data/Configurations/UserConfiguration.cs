@@ -41,6 +41,9 @@ namespace Aims.Infrastructure.Data.Configurations
 
             builder.HasIndex(x => x.Email)
                 .IsUnique();
+
+            builder.Property(x=>x.IsLocked)
+                .HasDefaultValue(false);
         }
     }
 }

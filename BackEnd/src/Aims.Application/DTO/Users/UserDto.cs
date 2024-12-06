@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Aims.Application.DTO.User
+namespace Aims.Application.DTO.Users
 {
     public record UserDto(
         Guid Id,

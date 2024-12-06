@@ -18,10 +18,38 @@ namespace Aims.Domain.Entities
         public string Name { get; private set; }
         public string? Avatar { get; private set; }
         public string Role { get; private set; }
+        public Cart Cart { get; private set; }
 
-        private User() { }
+        public bool IsLocked { get; private set; }
+
+        public void Lock()
+        {
+            IsLocked = true;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void Unlock()
+        {
+            IsLocked = false;
+            UpdatedAt = DateTime.UtcNow;
+        }
+        private readonly List<Order> _orders;
+        public IReadOnlyCollection<Order> Orders => _orders.AsReadOnly();
+        private User() {
+            _orders = new List<Order>();
+            Username = string.Empty;
+            Password = string.Empty;
+            Salt = string.Empty;
+            Email = string.Empty;
+            Name = string.Empty;
+            Role = string.Empty;
+            Avatar = null;
+            Role = string.Empty;
+            Cart = new Cart(Id);
+        }
 
         public User(string username, string password, string salt, string email, string name, string role)
+        : this()
         {
             Username = username;
             Password = password;
@@ -29,6 +57,13 @@ namespace Aims.Domain.Entities
             Email = email;
             Name = name;
             Role = role;
+            Cart = new Cart(Id);
+        }
+
+        public void AddOrder(Order order)
+        {
+            _orders.Add(order);
+            UpdatedAt = DateTime.UtcNow;
         }
 
         public void UpdateProfile(string name, string email)

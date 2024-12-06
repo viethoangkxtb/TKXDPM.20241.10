@@ -1,13 +1,18 @@
-﻿using Aims.Application.DTO.Auth;
+﻿using Aims.Api.Commons;
+using Aims.Application.DTO.Auth;
 using Aims.Application.Services.Auth;
 using Aims.Domain.Common.Exceptions;
+using Azure;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Aims.Api.Controllers
 {
     [ApiController]
-    [Route("api/auth")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
+    [Authorize]
     public class AuthController: ControllerBase
     {
         private readonly IAuthenticationService _authService;
@@ -16,12 +21,17 @@ namespace Aims.Api.Controllers
             _authService = authService; 
         }
         [HttpPost("login")]
+        [AllowAnonymous]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             try
             {
                 var token = await _authService.Login(request);
-                return Ok(token);
+                return Ok(new ApiResponse<LoginResponse>
+                {
+                    Succeeded = true,
+                    Data = token
+                });
             }
             catch (ValidationException ex)
             {
@@ -34,12 +44,17 @@ namespace Aims.Api.Controllers
         }
 
         [HttpPost("register")]
+        [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
             try
             {
                 var response = await _authService.Register(request);
-                return Ok(response);
+                return Ok(new ApiResponse<RegisterResponse>
+                {
+                    Succeeded = true,
+                    Data = response
+                });
             }
             catch (ValidationException ex)
             {

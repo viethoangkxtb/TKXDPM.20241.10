@@ -1,4 +1,4 @@
-﻿using Aims.Application.DTO.User;
+﻿using Aims.Application.DTO.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;

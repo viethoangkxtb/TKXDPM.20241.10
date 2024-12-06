@@ -1,7 +1,7 @@
 ﻿
 using Aims.Application.Data;
 using Aims.Application.DTO.Auth;
-using Aims.Application.DTO.User;
+using Aims.Application.DTO.Users;
 using Aims.Application.Jwt;
 using Aims.Domain.Common.Exceptions;
 using Aims.Domain.Entities;
@@ -47,7 +47,8 @@ namespace Aims.Application.Services.Auth
             var hashedPassword = _encryptor.GetHash(request.Password, user.Salt);
             if (hashedPassword != user.Password)
                 throw new DomainException("Invalid credentials");
-
+            if (user.IsLocked)
+                throw new DomainException($"{nameof(user)} is locked");
             var token = _jwtBuilder.GetToken(user.Id, user.Role);
             return new LoginResponse(
                 token,
