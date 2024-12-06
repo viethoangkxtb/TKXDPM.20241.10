@@ -7,6 +7,7 @@ using Aims.Domain.Common.Exceptions;
 using Aims.Domain.Entities;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Aims.Application.Services.Auth
 {
@@ -17,25 +18,28 @@ namespace Aims.Application.Services.Auth
         private readonly IApplicationDbContext _context;
         private readonly IValidator<LoginRequest> _loginValidator;
         private readonly IValidator<RegisterRequest> _registerValidator;
+        private readonly ILogger<AuthenticationService> _logger;
 
         public AuthenticationService(
             IJwtBuilder jwtBuilder,
             IEncryptor encryptor,
             IApplicationDbContext context,
             IValidator<LoginRequest> loginValidator,
-            IValidator<RegisterRequest> registerValidator)
+            IValidator<RegisterRequest> registerValidator,
+            ILogger<AuthenticationService> logger)
         {
             _jwtBuilder = jwtBuilder;
             _encryptor = encryptor;
             _context = context;
             _loginValidator = loginValidator;
             _registerValidator = registerValidator;
+            _logger = logger;
         }
 
         public async Task<LoginResponse> Login(LoginRequest request)
         {
             await _loginValidator.ValidateAndThrowAsync(request);
-
+            _logger.LogInformation("Login attempt for user: {Username}", request.Username);
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.Username == request.Username)
                 ?? throw new DomainException("Invalid credentials");
