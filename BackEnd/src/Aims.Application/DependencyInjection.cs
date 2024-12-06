@@ -3,6 +3,7 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 using System.Reflection;
 
 
@@ -13,6 +14,12 @@ namespace Aims.Application
         public static IServiceCollection AddApplicationServices
        (this IServiceCollection services, IConfiguration configuration)
         {
+            services.AddSerilog((context, config) => {
+                config
+                    .WriteTo.Console()
+                    .WriteTo.File("logs/aims.log", rollingInterval: RollingInterval.Day);
+            });
+
             services.AddFluentValidationAutoValidation();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());

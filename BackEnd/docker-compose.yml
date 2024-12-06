@@ -1,0 +1,9 @@
+services:
+  aimsdb:
+    image: mcr.microsoft.com/mssql/server
+
+  aims.api:
+    image: ${DOCKER_REGISTRY-}aimsapi
+    build:
+      context: .
+      dockerfile: src/Aims.Api/Dockerfile

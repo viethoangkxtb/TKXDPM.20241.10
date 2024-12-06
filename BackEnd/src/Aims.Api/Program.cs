@@ -1,6 +1,7 @@
 using Aims.Api;
 using Aims.Application;
 using Aims.Infrastructure;
+using Aims.Infrastructure.Data.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 var Conf = builder.Configuration;
 
@@ -40,6 +41,7 @@ app.MapGet("/weatherforecast", () =>
 })
 .WithName("GetWeatherForecast")
 .WithOpenApi();
+app.InitializeDatabaseAsync().Wait();
 app.UseRouting();
 app.UseEndpoints(endpoints =>
 {
