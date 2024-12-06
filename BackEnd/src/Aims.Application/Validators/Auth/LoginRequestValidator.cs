@@ -14,11 +14,11 @@ namespace Aims.Application.Validators.Auth
         {
             RuleFor(x => x.Username)
                 .NotEmpty().WithMessage("Username is required")
-                .Length(6, 50).WithMessage("Username must be between 6 and 50 characters");
+                .Length(6, 50).WithMessage("Username must be between 6 and 50 characters long");
 
             RuleFor(x => x.Password)
                 .NotEmpty().WithMessage("Password is required")
-                .MinimumLength(6).WithMessage("Password must be at least 6 characters");
+                .MinimumLength(6).WithMessage("Password must be at least 6 characters long");
         }
     }
 }

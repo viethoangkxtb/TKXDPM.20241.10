@@ -30,6 +30,8 @@ namespace Aims.Infrastructure.Data
 
         public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
 
+        public DbSet<User> Users => Set<User>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Áp dụng tất cả các cấu hình từ assembly
