@@ -1,5 +1,6 @@
 ﻿using Aims.Application.DTO.Auth;
 using Aims.Application.Services.Auth;
+using Aims.Domain.Common.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,6 +27,10 @@ namespace Aims.Api.Controllers
             {
                 return BadRequest(ex.Errors);
             }
+            catch (DomainException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpPost("register")]
@@ -33,12 +38,16 @@ namespace Aims.Api.Controllers
         {
             try
             {
-                var hash = await _authService.Register(request);
-                return Ok(hash);
+                var response = await _authService.Register(request);
+                return Ok(response);
             }
             catch (ValidationException ex)
             {
                 return BadRequest(ex.Errors);
+            }
+            catch (DomainException ex)
+            {
+                return BadRequest(new { message = ex.Message });
             }
         }
     }

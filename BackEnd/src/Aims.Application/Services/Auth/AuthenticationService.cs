@@ -1,7 +1,12 @@
 ﻿
+using Aims.Application.Data;
 using Aims.Application.DTO.Auth;
+using Aims.Application.DTO.User;
 using Aims.Application.Jwt;
+using Aims.Domain.Common.Exceptions;
+using Aims.Domain.Entities;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Aims.Application.Services.Auth
 {
@@ -9,40 +14,71 @@ namespace Aims.Application.Services.Auth
     {
         private readonly IJwtBuilder _jwtBuilder;
         private readonly IEncryptor _encryptor;
+        private readonly IApplicationDbContext _context;
         private readonly IValidator<LoginRequest> _loginValidator;
         private readonly IValidator<RegisterRequest> _registerValidator;
 
         public AuthenticationService(
             IJwtBuilder jwtBuilder,
             IEncryptor encryptor,
+            IApplicationDbContext context,
             IValidator<LoginRequest> loginValidator,
             IValidator<RegisterRequest> registerValidator)
         {
             _jwtBuilder = jwtBuilder;
             _encryptor = encryptor;
+            _context = context;
             _loginValidator = loginValidator;
             _registerValidator = registerValidator;
         }
 
-        public async Task<string> Login(LoginRequest request)
+        public async Task<LoginResponse> Login(LoginRequest request)
         {
-            var validation = await _loginValidator.ValidateAsync(request);
-            if (!validation.IsValid)
-                throw new ValidationException(validation.Errors);
+            await _loginValidator.ValidateAndThrowAsync(request);
 
-            return _jwtBuilder.GetToken(Guid.NewGuid());
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Username == request.Username)
+                ?? throw new DomainException("Invalid credentials");
+
+            var hashedPassword = _encryptor.GetHash(request.Password, user.Salt);
+            if (hashedPassword != user.Password)
+                throw new DomainException("Invalid credentials");
+
+            var token = _jwtBuilder.GetToken(user.Id, user.Role);
+            return new LoginResponse(
+                token,
+                new UserDto(user.Id, user.Username, user.Email, user.Name, user.Avatar, user.Role)
+            );
         }
 
-        public async Task<string> Register(RegisterRequest request)
+        public async Task<RegisterResponse> Register(RegisterRequest request)
         {
-            var validation = await _registerValidator.ValidateAsync(request);
-            if (!validation.IsValid)
-                throw new ValidationException(validation.Errors);
+            await _registerValidator.ValidateAndThrowAsync(request);
+
+            if (await _context.Users.AnyAsync(u => u.Username == request.Username))
+                throw new DomainException("Username already exists");
 
             var salt = _encryptor.GetSalt();
-            return _encryptor.GetHash(request.Password, salt);
-        }
+            var hashedPassword = _encryptor.GetHash(request.Password, salt);
 
+            var user = new User(
+                request.Username,
+                hashedPassword,
+                salt,
+                request.Email??"",
+                request.Name,
+                "Customer"
+            );
+
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync(CancellationToken.None);
+
+            var token = _jwtBuilder.GetToken(user.Id, user.Role);
+            return new RegisterResponse(
+                token,
+                new UserDto(user.Id, user.Username, user.Email, user.Name, user.Avatar, user.Role)
+            );
+        }
 
     }
 

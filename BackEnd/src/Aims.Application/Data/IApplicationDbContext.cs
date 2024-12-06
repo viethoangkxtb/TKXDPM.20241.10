@@ -19,7 +19,7 @@ namespace Aims.Application.Data
         DbSet<Invoice> Invoices { get; }
         DbSet<CreditCard> CreditCards { get; }
         DbSet<PaymentTransaction> PaymentTransactions { get; }
-
+        DbSet<User> Users { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }
 }

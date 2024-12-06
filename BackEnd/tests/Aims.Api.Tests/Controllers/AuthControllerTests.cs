@@ -1,5 +1,6 @@
 ﻿using Aims.Api.Controllers;
 using Aims.Application.DTO.Auth;
+using Aims.Application.DTO.User;
 using Aims.Application.Services.Auth;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -20,35 +21,27 @@ namespace Aims.Api.Tests.Controllers
         }
 
         [Fact]
-        public async Task Login_Success_ReturnsOkWithToken()
+        public async Task Login_Success_ReturnsOkWithResponse()
         {
-            // Arrange
-            var request = new LoginRequest();
-            var token = "test-token";
-            _authService.Setup(x => x.Login(request))
-                .ReturnsAsync(token);
+            var request = new LoginRequest("test", "password");
+            var response = new LoginResponse("token", new UserDto(Guid.NewGuid(), "test", "test@email.com", "Test User", null, "Customer"));
+            _authService.Setup(x => x.Login(request)).ReturnsAsync(response);
 
-            // Act
             var result = await _controller.Login(request) as OkObjectResult;
 
-            // Assert
             Assert.NotNull(result);
             Assert.Equal(200, result.StatusCode);
-            Assert.Equal(token, result.Value);
+            Assert.Equal(response, result.Value);
         }
 
         [Fact]
         public async Task Login_ValidationFails_ReturnsBadRequest()
         {
-            // Arrange
-            var request = new LoginRequest();
-            _authService.Setup(x => x.Login(request))
-                .ThrowsAsync(new ValidationException("error"));
+            var request = new LoginRequest("", "");
+            _authService.Setup(x => x.Login(request)).ThrowsAsync(new ValidationException("error"));
 
-            // Act
             var result = await _controller.Login(request) as BadRequestObjectResult;
 
-            // Assert  
             Assert.NotNull(result);
             Assert.Equal(400, result.StatusCode);
         }

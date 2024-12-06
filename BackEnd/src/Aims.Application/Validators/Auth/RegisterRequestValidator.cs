@@ -13,19 +13,26 @@ namespace Aims.Application.Validators.Auth
         public RegisterRequestValidator()
         {
             RuleFor(x => x.Username)
-                .NotEmpty().WithMessage("Username is required")
-                .Length(6, 50).WithMessage("Username must be between 6 and 50 characters");
+                .NotEmpty()
+                .Length(6, 50)
+                .Matches("^[a-zA-Z0-9._-]+$");
 
             RuleFor(x => x.Password)
-                .NotEmpty().WithMessage("Password is required")
-                .MinimumLength(6).WithMessage("Password must be at least 6 characters");
+                .NotEmpty()
+                .MinimumLength(6)
+                .Matches("[A-Z]").WithMessage("Password must contain uppercase letter")
+                .Matches("[0-9]").WithMessage("Password must contain number");
 
             RuleFor(x => x.ConfirmPassword)
-                .Equal(x => x.Password).WithMessage("Passwords do not match");
+                .Equal(x => x.Password);
 
             RuleFor(x => x.Email)
-                .EmailAddress().WithMessage("Invalid email format")
-                .When(x => !string.IsNullOrEmpty(x.Email));
+                .NotEmpty()
+                .EmailAddress();
+
+            RuleFor(x => x.Name)
+                .NotEmpty()
+                .MaximumLength(100);
         }
     }
 }
