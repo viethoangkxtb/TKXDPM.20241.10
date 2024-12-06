@@ -2,6 +2,7 @@ using Aims.Api;
 using Aims.Application;
 using Aims.Infrastructure;
 using Aims.Infrastructure.Data.Extensions;
+using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 var Conf = builder.Configuration;
 
@@ -12,6 +13,20 @@ builder.Services
 
 builder.Services.AddControllers();
 
+builder.Services.AddApiVersioning(options =>
+{
+    options.ReportApiVersions = true; 
+    options.AssumeDefaultVersionWhenUnspecified = true; 
+    options.DefaultApiVersion = new ApiVersion(1, 0); 
+});
+
+
+builder.Services.AddVersionedApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true; 
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -21,7 +36,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
@@ -43,6 +57,7 @@ app.MapGet("/weatherforecast", () =>
 .WithOpenApi();
 app.InitializeDatabaseAsync().Wait();
 app.UseRouting();
+app.UseAuthorization();
 app.UseEndpoints(endpoints =>
 {
     _ = endpoints.MapControllers();

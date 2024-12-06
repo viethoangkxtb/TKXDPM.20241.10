@@ -13,20 +13,25 @@ namespace Aims.Domain.Entities
     {
         private readonly Dictionary<string, string> _deliveryInfo;
         private readonly List<OrderMedia> _orderItems;
-
+        public Guid UserId { get; private set; }
+        public User User { get; private set; }
         public IReadOnlyDictionary<string, string> DeliveryInfo => _deliveryInfo;
         public IReadOnlyCollection<OrderMedia> OrderItems => _orderItems.AsReadOnly();
         public decimal ShippingFee { get; private set; }
         public string Status { get; private set; }
-        public Invoice Invoice { get; private set; }
+        public Invoice? Invoice { get; private set; }
 
         private Order()
         {
             _deliveryInfo = new Dictionary<string, string>();
             _orderItems = new List<OrderMedia>();
+            UserId = default!;
+            User = default!;
+            ShippingFee = 0;
+            Status = string.Empty;
         }
 
-        public Order(Dictionary<string, string> deliveryInfo, decimal shippingFee)
+        public Order(Dictionary<string, string> deliveryInfo, decimal shippingFee, User user) : this()
         {
             if (!IsValidDeliveryInfo(deliveryInfo))
                 throw new DomainException("Invalid delivery information");
@@ -34,7 +39,8 @@ namespace Aims.Domain.Entities
             _deliveryInfo = deliveryInfo;
             ShippingFee = shippingFee;
             Status = "Created";
-            _orderItems = new List<OrderMedia>();
+            UserId = user.Id;
+            User = user;
         }
 
         public void AddOrderItem(Media media, int quantity, decimal price)

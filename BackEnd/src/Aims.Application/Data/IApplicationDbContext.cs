@@ -20,6 +20,8 @@ namespace Aims.Application.Data
         DbSet<CreditCard> CreditCards { get; }
         DbSet<PaymentTransaction> PaymentTransactions { get; }
         DbSet<User> Users { get; }
+        DbSet<Cart> Carts { get; }
+        DbSet<CartItem> CartItems { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }
 }
