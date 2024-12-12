@@ -1,4 +1,6 @@
 ﻿using Aims.Application.Services.Auth;
+using Aims.Application.Services.Cart;
+using Aims.Application.Services.Media;
 using Aims.Application.Services.Payments;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -24,6 +26,8 @@ namespace Aims.Application
             services.AddFluentValidationAutoValidation();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IPaymentService, PaymentService>();
+            services.AddScoped<IMediaService, MediaService>();
+            services.AddScoped<ICartService, CartService>();
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             return services;
         }

@@ -10,5 +10,6 @@ namespace Aims.Application.Jwt
     {
         public string Secret { get; set; } = default!;
         public int ExpiryMinutes { get; set; }
+
     }
 }
