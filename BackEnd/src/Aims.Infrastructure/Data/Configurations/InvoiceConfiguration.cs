@@ -19,9 +19,8 @@ namespace Aims.Infrastructure.Data.Configurations
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();
 
-            builder.HasMany(i => i.PaymentTransactions)
-                .WithOne(pt => pt.Invoice)
-                .HasForeignKey(pt => pt.InvoiceId);
+            builder.HasOne(i => i.PaymentTransaction)
+                .WithOne(pt => pt.Invoice);
         }
     }
 

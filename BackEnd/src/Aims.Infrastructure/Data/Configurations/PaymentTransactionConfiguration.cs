@@ -19,9 +19,9 @@ namespace Aims.Infrastructure.Data.Configurations
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.HasOne(pt => pt.CreditCard)
-                .WithMany()
-                .HasForeignKey(pt => pt.CreditCardId);
+            //builder.HasOne(pt => pt.CreditCard)
+            //    .WithMany()
+            //    .HasForeignKey(pt => pt.CreditCardId);
         }
     }
 }

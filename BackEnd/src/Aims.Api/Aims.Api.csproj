@@ -25,7 +25,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Aims.Application\Aims.Application.csproj" />
     <ProjectReference Include="..\Aims.Infrastructure\Aims.Infrastructure.csproj" />
-    <ProjectReference Include="..\InterbankSubsystem\InterbankSubsystem.csproj" />
   </ItemGroup>
 
 </Project>
