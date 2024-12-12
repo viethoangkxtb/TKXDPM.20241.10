@@ -1,6 +1,7 @@
 using Aims.Api;
 using Aims.Application;
 using Aims.Infrastructure;
+using InterbankSubsystem;
 using Aims.Infrastructure.Data.Extensions;
 using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,7 @@ var Conf = builder.Configuration;
 builder.Services
     .AddInfrastructureServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
+    .AddInterbankServices(builder.Configuration)
     .AddApiServices(builder.Configuration);
 
 builder.Services.AddControllers();

@@ -1,4 +1,5 @@
 ﻿using Aims.Application.Services.Auth;
+using Aims.Application.Services.Payments;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
@@ -22,6 +23,7 @@ namespace Aims.Application
 
             services.AddFluentValidationAutoValidation();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IPaymentService, PaymentService>();
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             return services;
         }

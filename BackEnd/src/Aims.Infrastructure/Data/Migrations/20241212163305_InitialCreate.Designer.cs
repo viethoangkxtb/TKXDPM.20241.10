@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Aims.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241206053531_InitialCreate")]
+    [Migration("20241212163305_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -268,9 +268,6 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("CreditCardId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid>("InvoiceId")
                         .HasColumnType("uniqueidentifier");
 
@@ -284,9 +281,8 @@ namespace Aims.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreditCardId");
-
-                    b.HasIndex("InvoiceId");
+                    b.HasIndex("InvoiceId")
+                        .IsUnique();
 
                     b.ToTable("PaymentTransactions");
                 });
@@ -462,19 +458,11 @@ namespace Aims.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Aims.Domain.Entities.PaymentTransaction", b =>
                 {
-                    b.HasOne("Aims.Domain.Entities.CreditCard", "CreditCard")
-                        .WithMany()
-                        .HasForeignKey("CreditCardId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Aims.Domain.Entities.Invoice", "Invoice")
-                        .WithMany("PaymentTransactions")
-                        .HasForeignKey("InvoiceId")
+                        .WithOne("PaymentTransaction")
+                        .HasForeignKey("Aims.Domain.Entities.PaymentTransaction", "InvoiceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("CreditCard");
 
                     b.Navigation("Invoice");
                 });
@@ -486,7 +474,8 @@ namespace Aims.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Aims.Domain.Entities.Invoice", b =>
                 {
-                    b.Navigation("PaymentTransactions");
+                    b.Navigation("PaymentTransaction")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Aims.Domain.Entities.Order", b =>
