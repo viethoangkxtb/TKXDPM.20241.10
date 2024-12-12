@@ -1,5 +1,5 @@
 // src/pages/Home.tsx
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 const Home = () => {
   const products = [
@@ -11,29 +11,33 @@ const Home = () => {
       originalPrice: 99000,
       image: "https://placehold.co/200x300",
       publisher: "THÁI HÀ BOOKS",
-      discount: 32
+      discount: 32,
     },
     // Thêm sản phẩm khác...
-  ]
+  ];
 
   const promotions = [
     {
       code: "FREE249HCM",
       description: "Miễn phí vận chuyển HCM",
       condition: "Đơn hàng từ 249k",
-      icon: "🚚"
+      icon: "🚚",
     },
     {
       code: "FREE299TQ",
       description: "Miễn phí vận chuyển toàn quốc",
       condition: "Đơn hàng từ 299k",
-      icon: "🎁"
-    }
-  ]
+      icon: "🎁",
+    },
+  ];
 
   const categories = [
-    "Sách mới", "Bestseller", "Sách kinh doanh", "Sách văn học", "Sách thiếu nhi"
-  ]
+    "Sách mới",
+    "Bestseller",
+    "Sách kinh doanh",
+    "Sách văn học",
+    "Sách thiếu nhi",
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -76,13 +80,20 @@ const Home = () => {
         <h2 className="text-2xl font-bold mb-6">Ưu đãi đặc biệt</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {promotions.map((promo, index) => (
-            <div key={index} className="bg-white rounded-xl shadow-sm hover:shadow-md transition p-6 border border-gray-100">
+            <div
+              key={index}
+              className="bg-white rounded-xl shadow-sm hover:shadow-md transition p-6 border border-gray-100"
+            >
               <div className="flex items-center gap-4">
                 <span className="text-4xl">{promo.icon}</span>
                 <div>
-                  <div className="font-bold text-blue-600 mb-1">{promo.code}</div>
+                  <div className="font-bold text-blue-600 mb-1">
+                    {promo.code}
+                  </div>
                   <div className="text-lg">{promo.description}</div>
-                  <div className="text-sm text-gray-500 mt-1">{promo.condition}</div>
+                  <div className="text-sm text-gray-500 mt-1">
+                    {promo.condition}
+                  </div>
                 </div>
               </div>
             </div>
@@ -94,10 +105,10 @@ const Home = () => {
       <div className="container mx-auto px-4 pb-16">
         <h2 className="text-2xl font-bold mb-6">Sách nổi bật</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-          {products.map(product => (
-            <Link 
-              to={`/product/${product.id}`} 
-              key={product.id} 
+          {products.map((product) => (
+            <Link
+              to={`/product/${product.id}`}
+              key={product.id}
               className="group"
             >
               <div className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
@@ -107,16 +118,16 @@ const Home = () => {
                     -{product.discount}%
                   </div>
                 )}
-                
+
                 <div className="relative">
-                  <img 
-                    src={product.image} 
+                  <img
+                    src={product.image}
                     alt={product.title}
                     className="w-full aspect-[3/4] object-cover"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-all duration-300" />
                 </div>
-                
+
                 <div className="p-4">
                   <div className="text-sm font-medium text-gray-500 mb-1">
                     {product.publisher}
@@ -124,7 +135,9 @@ const Home = () => {
                   <h3 className="font-medium text-gray-800 group-hover:text-blue-600 transition line-clamp-2 min-h-[48px]">
                     {product.title}
                   </h3>
-                  <div className="text-sm text-gray-500 mb-2">{product.author}</div>
+                  <div className="text-sm text-gray-500 mb-2">
+                    {product.author}
+                  </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-bold text-red-600 text-lg">
                       {product.price.toLocaleString()}₫
@@ -147,7 +160,7 @@ const Home = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;

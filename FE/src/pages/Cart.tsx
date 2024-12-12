@@ -1,10 +1,10 @@
 // src/pages/Cart.tsx
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 const Cart = () => {
-  const navigate = useNavigate()
-  
+  const navigate = useNavigate();
+
   // Data mẫu cho giỏ hàng
   const [cartItems, setCartItems] = useState([
     {
@@ -12,33 +12,33 @@ const Cart = () => {
       title: "Thầy cô giáo hạnh phúc sẽ thay đổi thế giới 2",
       price: 67320,
       quantity: 1,
-      image: "https://placehold.co/100x150"
+      image: "https://placehold.co/100x150",
     },
     {
       id: 2,
       title: "Tay thầy trong tay con",
       price: 53720,
       quantity: 2,
-      image: "https://placehold.co/100x150"
-    }
-  ])
+      image: "https://placehold.co/100x150",
+    },
+  ]);
 
   const updateQuantity = (id: number, newQuantity: number) => {
-    setCartItems(items =>
-      items.map(item =>
+    setCartItems((items) =>
+      items.map((item) =>
         item.id === id ? { ...item, quantity: newQuantity } : item
       )
-    )
-  }
+    );
+  };
 
   const removeItem = (id: number) => {
-    setCartItems(items => items.filter(item => item.id !== id))
-  }
+    setCartItems((items) => items.filter((item) => item.id !== id));
+  };
 
   const total = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity, 
+    (sum, item) => sum + item.price * item.quantity,
     0
-  )
+  );
 
   return (
     <div className="container mx-auto px-4">
@@ -48,13 +48,10 @@ const Cart = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Danh sách sản phẩm */}
           <div className="lg:col-span-2">
-            {cartItems.map(item => (
-              <div 
-                key={item.id}
-                className="flex gap-4 border-b py-4"
-              >
-                <img 
-                  src={item.image} 
+            {cartItems.map((item) => (
+              <div key={item.id} className="flex gap-4 border-b py-4">
+                <img
+                  src={item.image}
                   alt={item.title}
                   className="w-24 h-32 object-cover"
                 />
@@ -65,9 +62,14 @@ const Cart = () => {
                   </div>
                   <div className="flex items-center gap-4 mt-2">
                     <div className="flex items-center border rounded">
-                      <button 
+                      <button
                         className="px-3 py-1"
-                        onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                        onClick={() =>
+                          updateQuantity(
+                            item.id,
+                            Math.max(1, item.quantity - 1)
+                          )
+                        }
                       >
                         -
                       </button>
@@ -75,17 +77,21 @@ const Cart = () => {
                         type="number"
                         min="1"
                         value={item.quantity}
-                        onChange={(e) => updateQuantity(item.id, Number(e.target.value))}
+                        onChange={(e) =>
+                          updateQuantity(item.id, Number(e.target.value))
+                        }
                         className="w-12 text-center"
                       />
-                      <button 
+                      <button
                         className="px-3 py-1"
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        onClick={() =>
+                          updateQuantity(item.id, item.quantity + 1)
+                        }
                       >
                         +
                       </button>
                     </div>
-                    <button 
+                    <button
                       onClick={() => removeItem(item.id)}
                       className="text-red-600 hover:text-red-700"
                     >
@@ -118,7 +124,7 @@ const Cart = () => {
                 </div>
               </div>
               <button
-                onClick={() => navigate('/checkout')}
+                onClick={() => navigate("/checkout")}
                 className="w-full bg-blue-600 text-white py-3 rounded-lg mt-6 hover:bg-blue-700"
               >
                 Tiến hành thanh toán
@@ -144,7 +150,7 @@ const Cart = () => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default Cart
+export default Cart;

@@ -1,19 +1,19 @@
 // src/pages/Checkout.tsx
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const Checkout = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    address: '',
-    district: '',
-    city: '',
-    note: '',
-    paymentMethod: 'cod'
-  })
+    fullName: "",
+    email: "",
+    phone: "",
+    address: "",
+    district: "",
+    city: "",
+    note: "",
+    paymentMethod: "cod",
+  });
 
   // Data mẫu cho trang checkout
   const orderSummary = {
@@ -21,23 +21,23 @@ const Checkout = () => {
       {
         title: "Thầy cô giáo hạnh phúc sẽ thay đổi thế giới 2",
         price: 67320,
-        quantity: 1
+        quantity: 1,
       },
       {
         title: "Tay thầy trong tay con",
         price: 53720,
-        quantity: 2
-      }
+        quantity: 2,
+      },
     ],
     shipping: 0,
-    total: 174760
-  }
+    total: 174760,
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     // Xử lý đặt hàng và chuyển đến trang kết quả
-    navigate('/payment-result?status=success')
-  }
+    navigate("/payment-result?status=success");
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -54,7 +54,9 @@ const Checkout = () => {
                   required
                   className="w-full p-2 border rounded"
                   value={formData.fullName}
-                  onChange={e => setFormData({...formData, fullName: e.target.value})}
+                  onChange={(e) =>
+                    setFormData({ ...formData, fullName: e.target.value })
+                  }
                 />
               </div>
 
@@ -66,7 +68,9 @@ const Checkout = () => {
                     required
                     className="w-full p-2 border rounded"
                     value={formData.email}
-                    onChange={e => setFormData({...formData, email: e.target.value})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
                   />
                 </div>
                 <div>
@@ -76,7 +80,9 @@ const Checkout = () => {
                     required
                     className="w-full p-2 border rounded"
                     value={formData.phone}
-                    onChange={e => setFormData({...formData, phone: e.target.value})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, phone: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -88,7 +94,9 @@ const Checkout = () => {
                   required
                   className="w-full p-2 border rounded"
                   value={formData.address}
-                  onChange={e => setFormData({...formData, address: e.target.value})}
+                  onChange={(e) =>
+                    setFormData({ ...formData, address: e.target.value })
+                  }
                 />
               </div>
 
@@ -100,7 +108,9 @@ const Checkout = () => {
                     required
                     className="w-full p-2 border rounded"
                     value={formData.district}
-                    onChange={e => setFormData({...formData, district: e.target.value})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, district: e.target.value })
+                    }
                   />
                 </div>
                 <div>
@@ -110,7 +120,9 @@ const Checkout = () => {
                     required
                     className="w-full p-2 border rounded"
                     value={formData.city}
-                    onChange={e => setFormData({...formData, city: e.target.value})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, city: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -121,7 +133,9 @@ const Checkout = () => {
                   className="w-full p-2 border rounded"
                   rows={3}
                   value={formData.note}
-                  onChange={e => setFormData({...formData, note: e.target.value})}
+                  onChange={(e) =>
+                    setFormData({ ...formData, note: e.target.value })
+                  }
                 />
               </div>
 
@@ -133,8 +147,13 @@ const Checkout = () => {
                       type="radio"
                       name="paymentMethod"
                       value="cod"
-                      checked={formData.paymentMethod === 'cod'}
-                      onChange={e => setFormData({...formData, paymentMethod: e.target.value})}
+                      checked={formData.paymentMethod === "cod"}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          paymentMethod: e.target.value,
+                        })
+                      }
                     />
                     Thanh toán khi nhận hàng (COD)
                   </label>
@@ -143,8 +162,13 @@ const Checkout = () => {
                       type="radio"
                       name="paymentMethod"
                       value="banking"
-                      checked={formData.paymentMethod === 'banking'}
-                      onChange={e => setFormData({...formData, paymentMethod: e.target.value})}
+                      checked={formData.paymentMethod === "banking"}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          paymentMethod: e.target.value,
+                        })
+                      }
                     />
                     Chuyển khoản ngân hàng
                   </label>
@@ -170,7 +194,9 @@ const Checkout = () => {
                 <div key={index} className="flex justify-between">
                   <div>
                     <div className="font-medium">{item.title}</div>
-                    <div className="text-sm text-gray-500">SL: {item.quantity}</div>
+                    <div className="text-sm text-gray-500">
+                      SL: {item.quantity}
+                    </div>
                   </div>
                   <div className="font-medium">
                     {(item.price * item.quantity).toLocaleString()}₫
@@ -185,12 +211,19 @@ const Checkout = () => {
               </div>
               <div className="flex justify-between mb-2">
                 <span>Phí vận chuyển</span>
-                <span>{orderSummary.shipping === 0 ? 'Miễn phí' : orderSummary.shipping.toLocaleString() + '₫'}</span>
+                <span>
+                  {orderSummary.shipping === 0
+                    ? "Miễn phí"
+                    : orderSummary.shipping.toLocaleString() + "₫"}
+                </span>
               </div>
               <div className="flex justify-between font-bold text-lg mt-4">
                 <span>Tổng cộng</span>
                 <span className="text-red-600">
-                  {(orderSummary.total + orderSummary.shipping).toLocaleString()}₫
+                  {(
+                    orderSummary.total + orderSummary.shipping
+                  ).toLocaleString()}
+                  ₫
                 </span>
               </div>
             </div>
@@ -198,7 +231,7 @@ const Checkout = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Checkout
+export default Checkout;
