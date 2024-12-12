@@ -28,7 +28,7 @@ namespace Aims.Api.Controllers
             try
             {
                 var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
-                var paymentUrl = await _paymentService.CreatePaymentUrl(request.OrderId, ipAddress);
+                var paymentUrl = await _paymentService.CreatePaymentUrl(request.OrderId, ipAddress, "vnpay");
 
                 return Ok(new ApiResponse<string>
                 {

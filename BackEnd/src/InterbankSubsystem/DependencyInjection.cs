@@ -18,7 +18,7 @@ namespace InterbankSubsystem
             services.Configure<MomoConfig>(options =>
                 configuration.GetSection("Momo").Bind(options));
             services.AddScoped<IPaymentGateway, VnPayGateway>();
-            services.AddScoped<IPaymentGateway, MomoGateway>();
+            //services.AddScoped<IPaymentGateway, MomoGateway>();
             return services;
         }
     }
