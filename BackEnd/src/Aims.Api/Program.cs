@@ -4,6 +4,7 @@ using Aims.Infrastructure;
 using InterbankSubsystem;
 using Aims.Infrastructure.Data.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using Aims.Application.Jwt;
 var builder = WebApplication.CreateBuilder(args);
 var Conf = builder.Configuration;
 
@@ -59,6 +60,7 @@ app.MapGet("/weatherforecast", () =>
 .WithOpenApi();
 app.InitializeDatabaseAsync().Wait();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 app.UseEndpoints(endpoints =>
 {

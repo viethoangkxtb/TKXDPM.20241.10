@@ -17,23 +17,24 @@ namespace Aims.Application.Services.Payments
         private readonly IApplicationDbContext _context;
         private readonly IPaymentGateway _paymentGateway;
         private readonly ILogger<PaymentService> _logger;
-        private readonly Dictionary<string, IPaymentGateway> _paymentGateways;
+        //private readonly Dictionary<string, IPaymentGateway> _paymentGateways;
         public PaymentService(
             IApplicationDbContext context,
             IPaymentGateway paymentGateway,
-            ILogger<PaymentService> logger,
-            Dictionary<string, IPaymentGateway> paymentGateways)
+            ILogger<PaymentService> logger
+            //Dictionary<string, IPaymentGateway> paymentGateways
+            )
         {
             _context = context;
             _paymentGateway = paymentGateway;
             _logger = logger;
-            _paymentGateways = paymentGateways;
+            //_paymentGateways = paymentGateways;
         }
 
         public async Task<string> CreatePaymentUrl(Guid orderId,  string ipAddress, string provider = "vnpay")
         {
-            if (!_paymentGateways.TryGetValue(provider, out var gateway))
-                throw new PaymentException($"Payment provider {provider} not found");
+            //if (!_paymentGateways.TryGetValue(provider, out var gateway))
+            //    throw new PaymentException($"Payment provider {provider} not found");
             var order = await _context.Orders
                 .Include(o => o.Invoice)
                 .ThenInclude(i => i!.PaymentTransaction)
