@@ -199,7 +199,6 @@ namespace Aims.Infrastructure.Data.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     InvoiceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CreditCardId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
@@ -207,12 +206,6 @@ namespace Aims.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PaymentTransactions", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_PaymentTransactions_CreditCards_CreditCardId",
-                        column: x => x.CreditCardId,
-                        principalTable: "CreditCards",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_PaymentTransactions_Invoices_InvoiceId",
                         column: x => x.InvoiceId,
@@ -265,14 +258,10 @@ namespace Aims.Infrastructure.Data.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PaymentTransactions_CreditCardId",
-                table: "PaymentTransactions",
-                column: "CreditCardId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_PaymentTransactions_InvoiceId",
                 table: "PaymentTransactions",
-                column: "InvoiceId");
+                column: "InvoiceId",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_Email",
@@ -294,6 +283,9 @@ namespace Aims.Infrastructure.Data.Migrations
                 name: "CartItems");
 
             migrationBuilder.DropTable(
+                name: "CreditCards");
+
+            migrationBuilder.DropTable(
                 name: "OrderMedias");
 
             migrationBuilder.DropTable(
@@ -304,9 +296,6 @@ namespace Aims.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "Medias");
-
-            migrationBuilder.DropTable(
-                name: "CreditCards");
 
             migrationBuilder.DropTable(
                 name: "Invoices");

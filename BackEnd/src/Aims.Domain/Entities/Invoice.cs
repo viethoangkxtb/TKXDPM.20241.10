@@ -13,11 +13,11 @@ namespace Aims.Domain.Entities
         public decimal Amount { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public Order Order { get; private set; }
-        public ICollection<PaymentTransaction> PaymentTransactions { get; private set; }
+        public PaymentTransaction PaymentTransaction { get; private set; }
 
         private Invoice()
         {
-            PaymentTransactions = new List<PaymentTransaction>();
+            PaymentTransaction = new PaymentTransaction();
         }
 
         public Invoice(Order order, decimal amount)
@@ -26,12 +26,12 @@ namespace Aims.Domain.Entities
             Order = order;
             Amount = amount;
             CreatedAt = DateTime.UtcNow;
-            PaymentTransactions = new List<PaymentTransaction>();
+            PaymentTransaction = new PaymentTransaction();
         }
 
         public void AddPaymentTransaction(PaymentTransaction transaction)
         {
-            PaymentTransactions.Add(transaction);
+            PaymentTransaction= transaction;
             UpdatedAt = DateTime.UtcNow;
         }
     }

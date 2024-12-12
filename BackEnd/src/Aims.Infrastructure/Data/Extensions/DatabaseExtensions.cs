@@ -66,14 +66,14 @@ namespace Aims.Infrastructure.Data.Extensions
             {
                 var medias = new List<Media>
             {
-                new Book("Clean Code", "Robert Martin", "Prentice Hall", "url", 464),
-                new Book("Design Patterns", "Gang of Four", "Addison-Wesley", "url", 395),
-                new Book("Domain-Driven Design", "Eric Evans", "Addison-Wesley", "url", 560),
-                new DVD("The Matrix", "Wachowskis", "Warner Bros", "url", 32, new[] {'A', 'B'}),
-                new DVD("Inception", "Christopher Nolan", "Warner Bros", "url", 32, new[] {'A', 'B'}),
-                new CD("Abbey Road", "The Beatles", "Apple Records", "url", 700),
-                new CD("Dark Side of the Moon", "Pink Floyd", "Harvest", "url", 700),
-                new CD("Thriller", "Michael Jackson", "Epic Records", "url", 700)
+                new Book("Clean Code", "Robert Martin", "Prentice Hall", "url", 46400),
+                new Book("Design Patterns", "Gang of Four", "Addison-Wesley", "url", 39500),
+                new Book("Domain-Driven Design", "Eric Evans", "Addison-Wesley", "url", 56000),
+                new DVD("The Matrix", "Wachowskis", "Warner Bros", "url", 32000, new[] {'A', 'B'}),
+                new DVD("Inception", "Christopher Nolan", "Warner Bros", "url", 32000, new[] {'A', 'B'}),
+                new CD("Abbey Road", "The Beatles", "Apple Records", "url", 70000),
+                new CD("Dark Side of the Moon", "Pink Floyd", "Harvest", "url", 70000),
+                new CD("Thriller", "Michael Jackson", "Epic Records", "url", 70000)
             };
 
                 foreach (var media in medias)

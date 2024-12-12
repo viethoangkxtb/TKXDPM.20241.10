@@ -1,4 +1,6 @@
-﻿namespace Aims.Api
+﻿using Aims.Application.Services.Payments;
+
+namespace Aims.Api
 {
     public static class DependencyInjection
     {

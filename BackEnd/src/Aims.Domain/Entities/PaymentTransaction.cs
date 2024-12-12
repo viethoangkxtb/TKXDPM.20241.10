@@ -10,21 +10,26 @@ namespace Aims.Domain.Entities
     public class PaymentTransaction : EntityBase
     {
         public Guid InvoiceId { get; private set; }
-        public Guid CreditCardId { get; private set; }
-        public string Status { get; private set; }
+        //public Guid? CreditCardId { get; private set; }
+        public string Status { get; private set; } = "Pending";
         public Invoice Invoice { get; private set; }
-        public CreditCard CreditCard { get; private set; }
+        //public CreditCard? CreditCard { get; private set; }
 
-        private PaymentTransaction() { }
-
-        public PaymentTransaction(Invoice invoice, CreditCard creditCard)
-        {
+        public PaymentTransaction() { }
+        public PaymentTransaction(Invoice invoice) { 
             InvoiceId = invoice.Id;
             Invoice = invoice;
-            CreditCardId = creditCard.Id;
-            CreditCard = creditCard;
             Status = "Pending";
         }
+
+        //public PaymentTransaction(Invoice invoice, CreditCard creditCard)
+        //{
+        //    InvoiceId = invoice.Id;
+        //    Invoice = invoice;
+        //    CreditCardId = creditCard.Id;
+        //    CreditCard = creditCard;
+        //    Status = "Pending";
+        //}
 
         public void UpdateStatus(string status)
         {
