@@ -14,6 +14,7 @@ services:
   aims.api:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - AppSettings__AppUrl=https://localhost:55555
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_HTTPS_PORTS=8081
       - ConnectionStrings__Database=Server=aimsdb;Database=Aims_backend;User Id=sa;Password=Password123;Encrypt=False;TrustServerCertificate=True

@@ -30,6 +30,7 @@
 	
 	<ItemGroup>
     <ProjectReference Include="..\Aims.Domain\Aims.Domain.csproj" />
+    <ProjectReference Include="..\EmailSubsystem\EmailSubsystem.csproj" />
     <ProjectReference Include="..\InterbankSubsystem\InterbankSubsystem.csproj" />
   </ItemGroup>
 

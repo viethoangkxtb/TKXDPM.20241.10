@@ -1,4 +1,5 @@
 ﻿using Aims.Application.DTO.Cart;
+using Aims.Domain.Entities;
 using FluentValidation;
 using System;
 using System.Collections.Generic;

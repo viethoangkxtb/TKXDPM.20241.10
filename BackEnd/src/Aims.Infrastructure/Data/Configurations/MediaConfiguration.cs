@@ -27,6 +27,10 @@ namespace Aims.Infrastructure.Data.Configurations
                 .IsRequired()
                 .HasMaxLength(500);
 
+            builder.Property(m => m.Price)
+            .HasColumnType("decimal(18,2)")
+            .IsRequired();
+
             // Set up TPH (Table-per-Hierarchy) inheritance
             builder.HasDiscriminator<string>("MediaType")
                 .HasValue<Book>("Book")

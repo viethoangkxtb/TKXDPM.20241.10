@@ -10,7 +10,7 @@ namespace Aims.Domain.Entities
 
         public Guid UserId { get; private set; }
         public User User { get; private set; }
-        public IReadOnlyCollection<CartItem> Items => _items.AsReadOnly();
+        public ICollection<CartItem> Items => _items.AsReadOnly();
 
         private Cart() 
         {
@@ -34,7 +34,7 @@ namespace Aims.Domain.Entities
             }
             else
             {
-                var cartItem = new CartItem(Id, mediaId, quantity);
+                var cartItem = new CartItem(this.Id, mediaId, quantity);
                 _items.Add(cartItem);
             }
             UpdatedAt = DateTime.UtcNow;
