@@ -2,14 +2,17 @@
 using Aims.Application.DTO.Auth;
 using Aims.Application.Jwt;
 using Aims.Application.Services.Auth;
+using Aims.Application.Settings;
 using Aims.Domain.Common.Exceptions;
 using Aims.Domain.Entities;
 using Aims.Infrastructure.Data;
+using EmailSubsystem.Interfaces;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
 using System.Linq.Expressions;
 using Xunit;
@@ -18,6 +21,8 @@ namespace Aims.Application.Tests.Services.Auth
 {
     public class AuthenticationServiceTests : IDisposable
     {
+        private readonly Mock<IEmailService> _emailService;
+        private readonly Mock<IOptions<AppSettings>> _appSettings;
         private readonly ApplicationDbContext _context;
         private readonly Mock<IJwtBuilder> _jwtBuilder;
         private readonly Mock<IEncryptor> _encryptor;
@@ -32,6 +37,8 @@ namespace Aims.Application.Tests.Services.Auth
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
+            _emailService = new Mock<IEmailService>();
+            _appSettings = new Mock<IOptions<AppSettings>>();
             _context = new ApplicationDbContext(options);
             _jwtBuilder = new Mock<IJwtBuilder>();
             _encryptor = new Mock<IEncryptor>();
@@ -39,7 +46,14 @@ namespace Aims.Application.Tests.Services.Auth
             _registerValidator = new Mock<IValidator<RegisterRequest>>();
             _logger = new Mock<ILogger<AuthenticationService>>();
 
+            _appSettings.Setup(x => x.Value).Returns(new AppSettings
+            {
+                AppUrl = "http://localhost:5000"
+            });
+
             _service = new AuthenticationService(
+                _emailService.Object,
+                _appSettings.Object,
                 _jwtBuilder.Object,
                 _encryptor.Object,
                 _context,
@@ -129,6 +143,12 @@ namespace Aims.Application.Tests.Services.Auth
             Assert.NotNull(savedUser);
             Assert.Equal(hashedPassword, savedUser.Password);
             Assert.Equal(salt, savedUser.Salt);
+
+            _emailService.Verify(x => x.SendTemplatedEmailAsync(
+                request.Email!,
+                "VerifyEmail",
+                It.Is<object>(o => o.GetType().GetProperty("Name")!.GetValue(o)!.ToString() == request.Name)
+             ), Times.Once);
         }
 
         [Fact]

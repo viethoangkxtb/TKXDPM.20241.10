@@ -10,10 +10,10 @@ namespace Aims.Domain.Entities
     {
         public int NumberOfPages { get; private set; }
 
-        private Book() : base() { } 
+        private Book() : base() { }
 
-        public Book(string name, string author, string publisherName, string imageUrl, int numberOfPages)
-            : base(name, author, publisherName, imageUrl)
+        public Book(string name, string author, string publisherName, string imageUrl, decimal price, int numberOfPages)
+        : base(name, author, publisherName, imageUrl, price)
         {
             SetNumberOfPages(numberOfPages);
         }

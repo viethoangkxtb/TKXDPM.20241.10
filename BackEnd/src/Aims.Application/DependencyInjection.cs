@@ -2,6 +2,7 @@
 using Aims.Application.Services.Cart;
 using Aims.Application.Services.Media;
 using Aims.Application.Services.Payments;
+using Aims.Application.Settings;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
@@ -22,7 +23,7 @@ namespace Aims.Application
                     .WriteTo.Console()
                     .WriteTo.File("logs/aims.log", rollingInterval: RollingInterval.Day);
             });
-
+            services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
             services.AddFluentValidationAutoValidation();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IPaymentService, PaymentService>();

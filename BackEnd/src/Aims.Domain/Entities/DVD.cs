@@ -13,8 +13,8 @@ namespace Aims.Domain.Entities
 
         private DVD() : base() { } // For EF Core
 
-        public DVD(string name, string author, string publisherName, string imageUrl, int capacity, char[] deviceSupports)
-            : base(name, author, publisherName, imageUrl)
+        public DVD(string name, string author, string publisherName, string imageUrl, decimal price, int capacity, char[] deviceSupports)
+        : base(name, author, publisherName, imageUrl, price)
         {
             SetCapacity(capacity);
             SetDeviceSupports(deviceSupports);

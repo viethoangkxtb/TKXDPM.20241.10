@@ -38,6 +38,7 @@ namespace Aims.Infrastructure.Data.Migrations
                     PublisherName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     ImageUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     InventoryQuantity = table.Column<int>(type: "int", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     MediaType = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
                     NumberOfPages = table.Column<int>(type: "int", nullable: true),
                     CD_Capacity = table.Column<int>(type: "int", nullable: true),
@@ -140,7 +141,7 @@ namespace Aims.Infrastructure.Data.Migrations
                         column: x => x.MediaId,
                         principalTable: "Medias",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(

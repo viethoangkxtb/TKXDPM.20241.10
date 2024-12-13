@@ -43,9 +43,9 @@ namespace Aims.Domain.Entities
             User = user;
         }
 
-        public void AddOrderItem(Media media, int quantity, decimal price)
+        public void AddOrderItem(Media media, int quantity)
         {
-            var orderItem = new OrderMedia(this, media, quantity, price);
+            var orderItem = new OrderMedia(this, media, quantity, media.Price);
             _orderItems.Add(orderItem);
             UpdatedAt = DateTime.UtcNow;
         }
