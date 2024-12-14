@@ -31,16 +31,15 @@ namespace Aims.Application.Jwt
         }
         public string GetToken(Guid userId, string userType)
         {
-            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Secret));
-            var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
-
             // Thêm claim mới cho UserType
             var claims = new[]
             {
-        new Claim("userId", userId.ToString()),
-        new Claim("userType", userType) // Claim UserType
-    };
+                new Claim("userId", userId.ToString()),
+                new Claim(ClaimTypes.Role, userType) // Claim UserType
+            };
 
+            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Secret));
+            var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
             var expirationDate = DateTime.Now.AddMinutes(_options.ExpiryMinutes);
             var jwt = new JwtSecurityToken(
                 claims: claims,
