@@ -171,6 +171,9 @@ namespace Aims.Infrastructure.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("PublisherName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -404,7 +407,7 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.HasOne("Aims.Domain.Entities.Media", "Media")
                         .WithMany()
                         .HasForeignKey("MediaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Cart");

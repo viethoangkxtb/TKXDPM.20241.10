@@ -5,6 +5,7 @@ using InterbankSubsystem;
 using Aims.Infrastructure.Data.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Aims.Application.Jwt;
+using EmailSubsystem;
 var builder = WebApplication.CreateBuilder(args);
 var Conf = builder.Configuration;
 
@@ -12,6 +13,7 @@ builder.Services
     .AddInfrastructureServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
     .AddInterbankServices(builder.Configuration)
+    .AddEmailServices(builder.Configuration)
     .AddApiServices(builder.Configuration);
 
 builder.Services.AddControllers();

@@ -11,16 +11,26 @@ services:
       - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
       - sqlserver_data:/var/opt/mssql
 
+  distributedcache:
+    container_name: distributedcache
+    restart: always
+    ports:
+      - "6377:6379"
+
   aims.api:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - AppSettings__AppUrl=https://localhost:55555
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_HTTPS_PORTS=8081
       - ConnectionStrings__Database=Server=aimsdb;Database=Aims_backend;User Id=sa;Password=Password123;Encrypt=False;TrustServerCertificate=True
+      - RedisSettings__ConnectionString=distributedcache:6379
+      - RedisSettings__InstanceName=AimsBackend
       - jwt__secret=9095a623-a23a-481a-aa0c-e0ad96edc103
       - jwt__expiryMinutes=60
     depends_on:
       - aimsdb
+      - distributedcache
     ports:
       - "55550:8080"
       - "55555:8081"

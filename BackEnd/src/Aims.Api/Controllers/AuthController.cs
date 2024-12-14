@@ -65,5 +65,29 @@ namespace Aims.Api.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
+        [HttpGet("verify-email")]
+        [AllowAnonymous]
+        public async Task<IActionResult> VerifyEmail([FromQuery] string token)
+        {
+            try
+            {
+                await _authService.VerifyEmail(token);
+                //return Redirect("https://your-frontend-url.com/login?verified=true");
+                return Ok(new ApiResponse<object>
+                {
+                    Succeeded = true,
+                    Message = "Email verified successfully. You can now log in to your account."
+                });
+            }
+            catch (DomainException ex)
+            {
+                //return Redirect($"https://your-frontend-url.com/error?message={Uri.EscapeDataString(ex.Message)}");
+                return BadRequest(new ApiResponse<object>
+                {
+                    Succeeded = false,
+                    Message = ex.Message
+                });
+            }
+        }
     }
 }

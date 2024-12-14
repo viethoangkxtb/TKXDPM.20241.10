@@ -1,5 +1,6 @@
 ﻿using Aims.Application.Data;
 using Aims.Application.DTO.Media;
+using Aims.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -35,7 +36,13 @@ namespace Aims.Application.Services.Media
 
                 if (!string.IsNullOrWhiteSpace(request.MediaType))
                 {
-                    query = query.Where(m => m.GetType().Name == request.MediaType);
+                    query = request.MediaType.ToLower() switch
+                    {
+                        "book" => query.OfType<Book>(),
+                        "cd" => query.OfType<CD>(),
+                        "dvd" => query.OfType<DVD>(),
+                        _ => query
+                    };
                 }
 
                 if (!string.IsNullOrWhiteSpace(request.Author))
@@ -63,7 +70,7 @@ namespace Aims.Application.Services.Media
                         m.PublisherName,
                         m.ImageUrl,
                         m.InventoryQuantity,
-                        29.99m, // TODO: Add price to Media entity
+                        m.Price, // TODO: Add price to Media entity
                         m.GetType().Name
                     ))
                     .ToListAsync();
@@ -89,7 +96,7 @@ namespace Aims.Application.Services.Media
                 media.PublisherName,
                 media.ImageUrl,
                 media.InventoryQuantity,
-                29.99m, // TODO: Add price to Media entity
+                media.Price, // TODO: Add price to Media entity
                 media.GetType().Name
             );
         }
@@ -105,7 +112,7 @@ namespace Aims.Application.Services.Media
                     m.PublisherName,
                     m.ImageUrl,
                     m.InventoryQuantity,
-                    29.99m, // TODO: Add price to Media entity
+                    m.Price, // TODO: Add price to Media entity
                     m.GetType().Name
                 ))
                 .ToListAsync();

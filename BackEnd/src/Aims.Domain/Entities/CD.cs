@@ -10,10 +10,10 @@ namespace Aims.Domain.Entities
     {
         public int Capacity { get; private set; }  
 
-        private CD() : base() { } 
+        private CD() : base() { }
 
-        public CD(string name, string author, string publisherName, string imageUrl, int capacity)
-            : base(name, author, publisherName, imageUrl)
+        public CD(string name, string author, string publisherName, string imageUrl, decimal price, int capacity)
+        : base(name, author, publisherName, imageUrl, price)
         {
             SetCapacity(capacity);
         }

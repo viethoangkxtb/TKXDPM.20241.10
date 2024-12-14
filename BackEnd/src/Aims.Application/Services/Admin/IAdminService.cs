@@ -11,8 +11,8 @@ namespace Aims.Application.Services.Admin
 {
     public interface IAdminService
     {
-        Task<List<UserDto>> GetAllUsers(int page, int pageSize);
-        Task<UserDto> GetUserById(Guid userId);
+        Task<List<UserDashDto>> GetAllUsers(int page, int pageSize);
+        Task<UserDashDto> GetUserById(Guid userId);
         Task UpdateUserRole(Guid userId, string role);
         Task DeleteUser(Guid userId);
         Task<List<OrderDto>> GetAllOrders(int page, int pageSize);

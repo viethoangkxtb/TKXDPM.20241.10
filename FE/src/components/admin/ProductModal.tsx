@@ -1,33 +1,38 @@
 // src/components/admin/ProductModal.tsx
-import { Fragment } from 'react'
-import { Dialog, Transition } from '@headlessui/react'
-import { useState } from 'react'
+import { Fragment } from "react";
+import { Dialog, Transition } from "@headlessui/react";
+import { useState } from "react";
 
 interface ProductModalProps {
-  isOpen: boolean
-  onClose: () => void
-  product?: any // Thay any bằng interface Product sau này
-  mode: 'create' | 'edit'
+  isOpen: boolean;
+  onClose: () => void;
+  product?: any; // Thay any bằng interface Product sau này
+  mode: "create" | "edit";
 }
 
-export const ProductModal = ({ isOpen, onClose, product, mode }: ProductModalProps) => {
+export const ProductModal = ({
+  isOpen,
+  onClose,
+  product,
+  mode,
+}: ProductModalProps) => {
   const [formData, setFormData] = useState(
     product || {
-      title: '',
-      author: '',
-      price: '',
-      originalPrice: '',
-      publisher: '',
-      description: '',
-      category: '',
+      title: "",
+      author: "",
+      price: "",
+      originalPrice: "",
+      publisher: "",
+      description: "",
+      category: "",
     }
-  )
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     // Xử lý thêm/sửa sản phẩm sau
-    onClose()
-  }
+    onClose();
+  };
 
   return (
     <Transition show={isOpen} as={Fragment}>
@@ -57,7 +62,9 @@ export const ProductModal = ({ isOpen, onClose, product, mode }: ProductModalPro
             >
               <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
                 <Dialog.Title className="text-lg font-medium leading-6 text-gray-900 mb-4">
-                  {mode === 'create' ? 'Thêm sản phẩm mới' : 'Chỉnh sửa sản phẩm'}
+                  {mode === "create"
+                    ? "Thêm sản phẩm mới"
+                    : "Chỉnh sửa sản phẩm"}
                 </Dialog.Title>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -119,7 +126,10 @@ export const ProductModal = ({ isOpen, onClose, product, mode }: ProductModalPro
                       rows={3}
                       value={formData.description}
                       onChange={(e) =>
-                        setFormData({ ...formData, description: e.target.value })
+                        setFormData({
+                          ...formData,
+                          description: e.target.value,
+                        })
                       }
                     />
                   </div>
@@ -133,7 +143,7 @@ export const ProductModal = ({ isOpen, onClose, product, mode }: ProductModalPro
                       Hủy
                     </button>
                     <button type="submit" className="btn btn-primary">
-                      {mode === 'create' ? 'Thêm sản phẩm' : 'Lưu thay đổi'}
+                      {mode === "create" ? "Thêm sản phẩm" : "Lưu thay đổi"}
                     </button>
                   </div>
                 </form>
@@ -143,5 +153,5 @@ export const ProductModal = ({ isOpen, onClose, product, mode }: ProductModalPro
         </div>
       </Dialog>
     </Transition>
-  )
-}
+  );
+};
