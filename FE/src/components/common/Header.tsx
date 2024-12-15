@@ -1,17 +1,17 @@
 // src/components/common/Header.tsx
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { 
-  ShoppingBagIcon, 
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ShoppingBagIcon,
   UserIcon,
   HeartIcon,
-  MagnifyingGlassIcon
-} from '@heroicons/react/24/outline'
-import { Menu, Transition } from '@headlessui/react'
+  MagnifyingGlassIcon,
+} from "@heroicons/react/24/outline";
+import { Menu, Transition } from "@headlessui/react";
 
 const Header = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false) // Tạm thời dùng state, sau này sẽ dùng Redux
-  const cartItemsCount = 0 // Tạm thời hardcode, sau này lấy từ Redux
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // Tạm thời dùng state, sau này sẽ dùng Redux
+  const cartItemsCount = 0; // Tạm thời hardcode, sau này lấy từ Redux
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
@@ -46,13 +46,19 @@ const Header = () => {
           {/* Navigation */}
           <div className="flex items-center gap-4">
             {/* Wishlist */}
-            <Link to="/wishlist" className="hover:text-blue-600 hidden md:flex items-center gap-1">
+            <Link
+              to="/wishlist"
+              className="hover:text-blue-600 hidden md:flex items-center gap-1"
+            >
               <HeartIcon className="h-6 w-6" />
               <span className="text-sm">Yêu thích</span>
             </Link>
 
             {/* Cart */}
-            <Link to="/cart" className="hover:text-blue-600 flex items-center gap-1">
+            <Link
+              to="/cart"
+              className="hover:text-blue-600 flex items-center gap-1"
+            >
               <div className="relative">
                 <ShoppingBagIcon className="h-6 w-6" />
                 {cartItemsCount > 0 && (
@@ -86,7 +92,7 @@ const Header = () => {
                         <Link
                           to="/profile"
                           className={`${
-                            active ? 'bg-blue-50' : ''
+                            active ? "bg-blue-50" : ""
                           } block px-4 py-2 text-sm rounded-lg`}
                         >
                           Thông tin tài khoản
@@ -98,7 +104,7 @@ const Header = () => {
                         <Link
                           to="/orders"
                           className={`${
-                            active ? 'bg-blue-50' : ''
+                            active ? "bg-blue-50" : ""
                           } block px-4 py-2 text-sm rounded-lg`}
                         >
                           Đơn hàng của tôi
@@ -110,7 +116,7 @@ const Header = () => {
                         <button
                           onClick={() => setIsLoggedIn(false)}
                           className={`${
-                            active ? 'bg-blue-50' : ''
+                            active ? "bg-blue-50" : ""
                           } block w-full text-left px-4 py-2 text-sm rounded-lg text-red-600`}
                         >
                           Đăng xuất
@@ -122,17 +128,11 @@ const Header = () => {
               </Menu>
             ) : (
               <div className="flex items-center gap-2">
-                <Link 
-                  to="/login"
-                  className="text-sm hover:text-blue-600"
-                >
+                <Link to="/login" className="text-sm hover:text-blue-600">
                   Đăng nhập
                 </Link>
                 <span className="text-gray-300">|</span>
-                <Link 
-                  to="/register"
-                  className="text-sm hover:text-blue-600"
-                >
+                <Link to="/register" className="text-sm hover:text-blue-600">
                   Đăng ký
                 </Link>
               </div>
@@ -145,16 +145,25 @@ const Header = () => {
           <Link to="/category/business" className="text-sm hover:text-blue-600">
             Kinh doanh
           </Link>
-          <Link to="/category/literature" className="text-sm hover:text-blue-600">
+          <Link
+            to="/category/literature"
+            className="text-sm hover:text-blue-600"
+          >
             Văn học
           </Link>
           <Link to="/category/children" className="text-sm hover:text-blue-600">
             Sách thiếu nhi
           </Link>
-          <Link to="/category/education" className="text-sm hover:text-blue-600">
+          <Link
+            to="/category/education"
+            className="text-sm hover:text-blue-600"
+          >
             Giáo dục
           </Link>
-          <Link to="/category/life-skills" className="text-sm hover:text-blue-600">
+          <Link
+            to="/category/life-skills"
+            className="text-sm hover:text-blue-600"
+          >
             Kỹ năng sống
           </Link>
         </nav>
@@ -174,7 +183,7 @@ const Header = () => {
         </div>
       </div>
     </header>
-  )
-}
+  );
+};
 
-export default Header
+export default Header;

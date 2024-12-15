@@ -1,20 +1,39 @@
 using Aims.Api;
 using Aims.Application;
 using Aims.Infrastructure;
+using InterbankSubsystem;
+using Aims.Infrastructure.Data.Extensions;
+using Microsoft.AspNetCore.Mvc;
+using Aims.Application.Jwt;
+using EmailSubsystem;
 var builder = WebApplication.CreateBuilder(args);
 var Conf = builder.Configuration;
 
 builder.Services
     .AddInfrastructureServices(builder.Configuration)
+    .AddApplicationServices(builder.Configuration)
+    .AddInterbankServices(builder.Configuration)
+    .AddEmailServices(builder.Configuration)
     .AddApiServices(builder.Configuration);
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddControllers();
+
+builder.Services.AddApiVersioning(options =>
+{
+    options.ReportApiVersions = true; 
+    options.AssumeDefaultVersionWhenUnspecified = true; 
+    options.DefaultApiVersion = new ApiVersion(1, 0); 
+});
+
+
+builder.Services.AddVersionedApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true; 
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -22,7 +41,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
@@ -42,7 +60,14 @@ app.MapGet("/weatherforecast", () =>
 })
 .WithName("GetWeatherForecast")
 .WithOpenApi();
-
+app.InitializeDatabaseAsync().Wait();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseEndpoints(endpoints =>
+{
+    _ = endpoints.MapControllers();
+});
 app.Run();
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
