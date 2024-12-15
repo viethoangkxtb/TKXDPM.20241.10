@@ -1,9 +1,10 @@
 // src/store/authSlice.ts
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { authService, LoginRequest, RegisterRequest } from '../services/auth'
+import { authService, LoginRequest, RegisterRequest } from '@/services/auth'
+import { User } from '@/types/api'
 
 interface AuthState {
-  user: any | null
+  user: User | null
   token: string | null
   loading: boolean
   error: string | null
@@ -18,12 +19,12 @@ const initialState: AuthState = {
 
 export const login = createAsyncThunk(
   'auth/login',
-  async (data: LoginRequest, { rejectWithValue }) => {
+  async (credentials: LoginRequest, { rejectWithValue }) => {
     try {
-      const response = await authService.login(data)
-      const token = response.data.token
+      const response = await authService.login(credentials)
+      const { token, user } = response.data.data!
       localStorage.setItem('token', token)
-      return response.data
+      return { token, user }
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Login failed')
     }
@@ -35,7 +36,9 @@ export const register = createAsyncThunk(
   async (data: RegisterRequest, { rejectWithValue }) => {
     try {
       const response = await authService.register(data)
-      return response.data
+      const { token, user } = response.data.data!
+      localStorage.setItem('token', token)
+      return { token, user }
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Registration failed')
     }
@@ -73,8 +76,10 @@ const authSlice = createSlice({
         state.loading = true
         state.error = null
       })
-      .addCase(register.fulfilled, (state) => {
+      .addCase(register.fulfilled, (state, action) => {
         state.loading = false
+        state.user = action.payload.user
+        state.token = action.payload.token
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false

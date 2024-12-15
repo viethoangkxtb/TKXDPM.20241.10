@@ -1,14 +1,13 @@
 // src/services/auth.ts
-import axios from './axios'
+import api from './api'
+import { ApiResponse, AuthResponse } from '@/types/api'
 
 export interface LoginRequest {
   username: string
   password: string
 }
 
-export interface RegisterRequest {
-  username: string
-  password: string
+export interface RegisterRequest extends LoginRequest {
   confirmPassword: string
   email: string
   name: string
@@ -16,11 +15,15 @@ export interface RegisterRequest {
 
 export const authService = {
   login: (data: LoginRequest) => 
-    axios.post('/Auth/login', data),
+    api.post<ApiResponse<AuthResponse>>('/auth/login', data),
   
   register: (data: RegisterRequest) =>
-    axios.post('/Auth/register', data),
+    api.post<ApiResponse<AuthResponse>>('/auth/register', data, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    }),
     
   verifyEmail: (token: string) =>
-    axios.get(`/Auth/verify-email?token=${token}`)
+    api.get<ApiResponse<void>>(`/auth/verify-email?token=${token}`)
 }

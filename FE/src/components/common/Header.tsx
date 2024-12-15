@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { RootState } from '../store'
-import { logout } from '../store/authSlice'
+import { RootState } from '@/store'
+import { logout } from '@/store/authSlice'
 import { 
   ShoppingBagIcon, 
   UserIcon,
   HeartIcon,
   MagnifyingGlassIcon,
-  MenuIcon,
-  XIcon
+  Bars3Icon as MenuIcon,
+  XMarkIcon as XIcon
 } from '@heroicons/react/24/outline'
 import { Menu, Transition } from '@headlessui/react'
 

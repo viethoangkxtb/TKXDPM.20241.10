@@ -1,5 +1,6 @@
 // src/services/media.ts
-import axios from './axios'
+import api from './api'
+import { ApiResponse, Media, PaginatedResponse } from '@/types/api'
 
 export interface SearchParams {
   searchTerm?: string
@@ -12,8 +13,8 @@ export interface SearchParams {
 
 export const mediaService = {
   search: (params: SearchParams) =>
-    axios.get('/Media/search', { params }),
-    
+    api.get<ApiResponse<PaginatedResponse<Media>>>('/media/search', { params }),
+
   getById: (id: string) =>
-    axios.get(`/Media/${id}`)
+    api.get<ApiResponse<Media>>(`/media/${id}`)
 }
