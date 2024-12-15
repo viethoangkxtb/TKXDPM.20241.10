@@ -4,14 +4,8 @@ import axios from 'axios'
 const api = axios.create({
   baseURL: 'http://103.97.132.198:55550/api/v1',
   headers: {
-    'Content-Type': 'application/json',
-    // Thêm CORS headers
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-  },
-  // Thêm withCredentials nếu cần gửi cookies
-  withCredentials: true
+    'Content-Type': 'application/json'
+  }
 })
 
 // Add token to requests
@@ -22,6 +16,9 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`
     }
     return config
+  },
+  (error) => {
+    return Promise.reject(error)
   }
 )
 
