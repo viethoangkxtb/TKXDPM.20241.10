@@ -3,12 +3,14 @@ import api from './api'
 import { ApiResponse, Media, PaginatedResponse } from '@/types/api'
 
 export interface SearchParams {
-  searchTerm?: string
   mediaType?: string
-  author?: string
-  publisher?: string
   page?: number
   pageSize?: number
+  searchTerm?: string
+  author?: string
+  publisher?: string
+  sortBy?: string
+  categoryId?: string  // Thêm categoryId vào interface
 }
 
 export const mediaService = {
