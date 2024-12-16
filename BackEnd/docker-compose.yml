@@ -2,7 +2,7 @@ services:
   aimsdb:
     image: mcr.microsoft.com/mssql/server
 
-  distributedcache:
+  aimscache:
     image: redis
 
   aims.api:
