@@ -7,7 +7,7 @@ import { addToCart } from '@/store/cartSlice'
 import ProductFilter from '@/components/product/ProductFilter'
 import { Alert } from '@/components/ui/alert'
 import { Pagination } from '@/components/ui/pagination'
-import { ShoppingCart, Eye, Heart, ArrowRight, ChevronRight } from 'lucide-react'
+import { ShoppingCart, Eye, Heart, ChevronRight } from 'lucide-react'
 import { Media } from '@/types/api'
 import { toast } from 'react-toastify'
 
