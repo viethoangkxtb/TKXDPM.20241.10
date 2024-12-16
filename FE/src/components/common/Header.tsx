@@ -1,83 +1,124 @@
-// src/components/common/Header.tsx
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  ShoppingBagIcon,
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { RootState } from '@/store'
+import { logout } from '@/store/authSlice'
+import { 
+  ShoppingBagIcon, 
   UserIcon,
   HeartIcon,
   MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
-import { Menu, Transition } from "@headlessui/react";
+  Bars3Icon as MenuIcon,
+  XMarkIcon as XIcon
+} from '@heroicons/react/24/outline'
+import { Menu, Transition } from '@headlessui/react'
 
 const Header = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); // Tạm thời dùng state, sau này sẽ dùng Redux
-  const cartItemsCount = 0; // Tạm thời hardcode, sau này lấy từ Redux
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  
+  const { user } = useSelector((state: RootState) => state.auth)
+  const cartItemsCount = useSelector((state: RootState) => state.cart.items.length)
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    // Handle search
+  }
+
+  const handleLogout = () => {
+    dispatch(logout())
+    navigate('/login')
+  }
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
-      {/* Top bar */}
-      <div className="bg-blue-600 text-white py-2">
+      {/* Top announcement bar */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container mx-auto px-4">
-          <p className="text-sm text-center">
-            Miễn phí vận chuyển cho đơn hàng từ 249K 🚚
-          </p>
+          <div className="flex items-center justify-center h-10 text-sm">
+            <span className="animate-pulse">🚚</span>
+            <span className="ml-2">Miễn phí vận chuyển cho đơn hàng từ 249K</span>
+          </div>
         </div>
       </div>
 
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
+          {/* Mobile menu button */}
+          <button 
+            className="lg:hidden p-2 rounded-md hover:bg-gray-100"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? (
+              <XIcon className="h-6 w-6" />
+            ) : (
+              <MenuIcon className="h-6 w-6" />
+            )}
+          </button>
+
           {/* Logo */}
-          <Link to="/" className="font-bold text-xl">
-            1V4h Books
+          <Link to="/" className="flex items-center space-x-2">
+            <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-transparent bg-clip-text">
+              1V4H
+            </span>
+            <span className="font-medium">Books</span>
           </Link>
 
-          {/* Search */}
-          <div className="hidden md:flex flex-1 max-w-xl mx-8">
-            <div className="relative w-full">
-              <input
-                type="text"
-                placeholder="Tìm kiếm sách..."
-                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-            </div>
-          </div>
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center space-x-8">
+            <Link to="/category/business" className="nav-link">
+              Kinh doanh
+            </Link>
+            <Link to="/category/literature" className="nav-link">
+              Văn học
+            </Link>
+            <Link to="/category/children" className="nav-link">
+              Sách thiếu nhi
+            </Link>
+            <Link to="/category/education" className="nav-link">
+              Giáo dục
+            </Link>
+          </nav>
 
-          {/* Navigation */}
-          <div className="flex items-center gap-4">
+          {/* Actions */}
+          <div className="flex items-center space-x-4">
+            {/* Search */}
+            <button 
+              className="p-2 rounded-full hover:bg-gray-100"
+              onClick={() => setSearchOpen(!searchOpen)}
+            >
+              <MagnifyingGlassIcon className="h-6 w-6" />
+            </button>
+
             {/* Wishlist */}
-            <Link
+            <Link 
               to="/wishlist"
-              className="hover:text-blue-600 hidden md:flex items-center gap-1"
+              className="p-2 rounded-full hover:bg-gray-100 hidden lg:block"
             >
               <HeartIcon className="h-6 w-6" />
-              <span className="text-sm">Yêu thích</span>
             </Link>
 
             {/* Cart */}
-            <Link
+            <Link 
               to="/cart"
-              className="hover:text-blue-600 flex items-center gap-1"
+              className="p-2 rounded-full hover:bg-gray-100 relative"
             >
-              <div className="relative">
-                <ShoppingBagIcon className="h-6 w-6" />
-                {cartItemsCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {cartItemsCount}
-                  </span>
-                )}
-              </div>
-              <span className="text-sm hidden md:block">Giỏ hàng</span>
+              <ShoppingBagIcon className="h-6 w-6" />
+              {cartItemsCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  {cartItemsCount}
+                </span>
+              )}
             </Link>
 
             {/* User Menu */}
-            {isLoggedIn ? (
+            {user ? (
               <Menu as="div" className="relative">
-                <Menu.Button className="flex items-center gap-2 hover:text-blue-600">
+                <Menu.Button className="flex items-center space-x-2 p-2 rounded-full hover:bg-gray-100">
                   <UserIcon className="h-6 w-6" />
-                  <span className="text-sm hidden md:block">Tài khoản</span>
                 </Menu.Button>
-
                 <Transition
                   enter="transition duration-100 ease-out"
                   enterFrom="transform scale-95 opacity-0"
@@ -86,13 +127,13 @@ const Header = () => {
                   leaveFrom="transform scale-100 opacity-100"
                   leaveTo="transform scale-95 opacity-0"
                 >
-                  <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right bg-white rounded-lg shadow-lg p-2">
+                  <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right bg-white rounded-xl shadow-lg p-2 ring-1 ring-black ring-opacity-5 focus:outline-none">
                     <Menu.Item>
                       {({ active }) => (
                         <Link
                           to="/profile"
                           className={`${
-                            active ? "bg-blue-50" : ""
+                            active ? 'bg-gray-50' : ''
                           } block px-4 py-2 text-sm rounded-lg`}
                         >
                           Thông tin tài khoản
@@ -104,7 +145,7 @@ const Header = () => {
                         <Link
                           to="/orders"
                           className={`${
-                            active ? "bg-blue-50" : ""
+                            active ? 'bg-gray-50' : ''
                           } block px-4 py-2 text-sm rounded-lg`}
                         >
                           Đơn hàng của tôi
@@ -114,9 +155,9 @@ const Header = () => {
                     <Menu.Item>
                       {({ active }) => (
                         <button
-                          onClick={() => setIsLoggedIn(false)}
+                          onClick={handleLogout}
                           className={`${
-                            active ? "bg-blue-50" : ""
+                            active ? 'bg-gray-50' : ''
                           } block w-full text-left px-4 py-2 text-sm rounded-lg text-red-600`}
                         >
                           Đăng xuất
@@ -127,63 +168,125 @@ const Header = () => {
                 </Transition>
               </Menu>
             ) : (
-              <div className="flex items-center gap-2">
-                <Link to="/login" className="text-sm hover:text-blue-600">
-                  Đăng nhập
-                </Link>
-                <span className="text-gray-300">|</span>
-                <Link to="/register" className="text-sm hover:text-blue-600">
-                  Đăng ký
-                </Link>
-              </div>
+              <Link 
+                to="/login"
+                className="hidden lg:flex items-center space-x-2 p-2 rounded-full hover:bg-gray-100"
+              >
+                <UserIcon className="h-6 w-6" />
+                <span>Đăng nhập</span>
+              </Link>
             )}
           </div>
         </div>
 
-        {/* Categories - Desktop */}
-        <nav className="hidden md:flex items-center space-x-8 py-4">
-          <Link to="/category/business" className="text-sm hover:text-blue-600">
-            Kinh doanh
-          </Link>
-          <Link
-            to="/category/literature"
-            className="text-sm hover:text-blue-600"
-          >
-            Văn học
-          </Link>
-          <Link to="/category/children" className="text-sm hover:text-blue-600">
-            Sách thiếu nhi
-          </Link>
-          <Link
-            to="/category/education"
-            className="text-sm hover:text-blue-600"
-          >
-            Giáo dục
-          </Link>
-          <Link
-            to="/category/life-skills"
-            className="text-sm hover:text-blue-600"
-          >
-            Kỹ năng sống
-          </Link>
-        </nav>
+        {/* Search overlay */}
+        <Transition
+          show={searchOpen}
+          enter="transition-opacity duration-200"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="transition-opacity duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="absolute inset-x-0 top-full bg-white shadow-lg p-4">
+            <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Tìm kiếm sách..."
+                  className="w-full pl-10 pr-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              </div>
+            </form>
+          </div>
+        </Transition>
       </div>
 
-      {/* Mobile search */}
-      <div className="md:hidden border-t">
-        <div className="container mx-auto px-4 py-3">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Tìm kiếm sách..."
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+      {/* Mobile menu */}
+      <Transition
+        show={mobileMenuOpen}
+        enter="transition-opacity duration-200"
+        enterFrom="opacity-0"
+        enterTo="opacity-100"
+        leave="transition-opacity duration-200"
+        leaveFrom="opacity-100"
+        leaveTo="opacity-0"
+      >
+        <div className="lg:hidden">
+          <div className="px-2 pt-2 pb-3 space-y-1">
+            <Link
+              to="/category/business"
+              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
+            >
+              Kinh doanh
+            </Link>
+            <Link
+              to="/category/literature" 
+              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
+            >
+              Văn học
+            </Link>
+            <Link
+              to="/category/children"
+              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"  
+            >
+              Sách thiếu nhi
+            </Link>
+            <Link
+              to="/category/education"
+              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
+            >
+              Giáo dục
+            </Link>
+
+            {!user && (
+              <>
+                <Link
+                  to="/login"
+                  className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register" 
+                  className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
+                >
+                  Đăng ký
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </Transition>
+
+      {/* Quick links bar */}
+      <div className="border-t">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-12 text-sm">
+            <div className="flex items-center space-x-4">
+              <Link to="/flash-sale" className="text-red-600 font-medium flex items-center">
+                🔥 Flash Sale
+              </Link>
+              <Link to="/new-releases" className="hover:text-blue-600">
+                Sách mới
+              </Link>
+              <Link to="/bestsellers" className="hover:text-blue-600">
+                Bán chạy
+              </Link>
+            </div>
+            <div className="hidden lg:block">
+              <span className="text-gray-500">Hotline:</span>{' '}
+              <a href="tel:1900xxxx" className="font-medium hover:text-blue-600">
+                1900.xxxx
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </header>
-  );
-};
+  )
+}
 
-export default Header;
+export default Header

@@ -1,23 +1,61 @@
 // src/pages/ProductList.tsx
-import { useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { RootState } from '../store'
+import { searchProducts, setFilters, setPage } from '../store/productSlice'
 import ProductFilter from '../components/product/ProductFilter'
+import { Alert } from '@/components/ui/alert'
+import { Pagination } from '@/components/ui/pagination'
 
 const ProductList = () => {
   const { categoryId } = useParams()
-  
-  // Data mẫu cho sản phẩm
-  const products = [
-    {
-      id: 1,
-      title: "Thầy cô giáo hạnh phúc sẽ thay đổi thế giới 2",
-      author: "Thích Nhất Hạnh",
-      price: 67320,
-      originalPrice: 99000,
-      image: "https://placehold.co/200x300",
-      publisher: "THÁI HÀ BOOKS"
-    },
-    // Thêm sản phẩm khác...
-  ]
+  const [searchParams] = useSearchParams()
+  const dispatch = useDispatch()
+
+  const { items, loading, error, pagination, filters } = useSelector(
+    (state: RootState) => state.products
+  )
+
+  useEffect(() => {
+    const newFilters = {
+      mediaType: categoryId,
+      searchTerm: searchParams.get('q') || undefined,
+      author: searchParams.get('author') || undefined,
+      publisher: searchParams.get('publisher') || undefined
+    }
+    dispatch(setFilters(newFilters))
+  }, [categoryId, searchParams, dispatch])
+
+  useEffect(() => {
+    dispatch(searchProducts({
+      ...filters,
+      page: pagination.page,
+      pageSize: pagination.pageSize
+    }))
+  }, [filters, pagination.page, pagination.pageSize, dispatch])
+
+  const handlePageChange = (page: number) => {
+    dispatch(setPage(page))
+  }
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <Alert variant="destructive">
+          <p>{error}</p>
+        </Alert>
+      </div>
+    )
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -37,39 +75,85 @@ const ProductList = () => {
               {categoryId === 'education' && 'Sách Giáo Dục'}
             </h1>
             
-            <select className="input-field max-w-[200px]">
-              <option value="newest">Mới nhất</option>
-              <option value="price-asc">Giá tăng dần</option>
-              <option value="price-desc">Giá giảm dần</option>
-              <option value="bestseller">Bán chạy nhất</option>
-            </select>
+            <div className="flex items-center space-x-4">
+              <span className="text-gray-500">
+                {pagination.total} sản phẩm
+              </span>
+              
+              <select className="input-field max-w-[200px]">
+                <option value="newest">Mới nhất</option>
+                <option value="price-asc">Giá tăng dần</option>
+                <option value="price-desc">Giá giảm dần</option>
+                <option value="bestseller">Bán chạy nhất</option>
+              </select>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Product cards */}
-            {products.map(product => (
-              <div key={product.id} className="bg-white rounded-lg shadow-sm hover:shadow-md transition">
-                <img 
-                  src={product.image} 
-                  alt={product.title}
-                  className="w-full aspect-[3/4] object-cover rounded-t-lg"
-                />
-                <div className="p-4">
-                  <div className="text-sm text-gray-500">{product.publisher}</div>
-                  <h3 className="font-medium mt-1">{product.title}</h3>
-                  <div className="text-sm text-gray-500 mt-1">{product.author}</div>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-lg font-bold text-red-600">
-                      {product.price.toLocaleString()}₫
-                    </span>
-                    <span className="text-sm text-gray-400 line-through">
-                      {product.originalPrice.toLocaleString()}₫
-                    </span>
+          {items.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {items.map(product => (
+                  <div key={product.id} className="group">
+                    <div className="relative bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
+                      <div className="aspect-w-3 aspect-h-4">
+                        <img 
+                          src={product.imageUrl || 'https://placehold.co/300x400'} 
+                          alt={product.title}
+                          className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                      
+                      {product.discount > 0 && (
+                        <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                          -{product.discount}%
+                        </div>
+                      )}
+
+                      <div className="p-4">
+                        <div className="text-sm text-gray-500 mb-1">
+                          {product.publisher}
+                        </div>
+                        <h3 className="font-medium line-clamp-2 group-hover:text-blue-600 transition">
+                          {product.title}
+                        </h3>
+                        <div className="text-sm text-gray-500 mt-1">
+                          {product.author}
+                        </div>
+
+                        <div className="mt-2 flex items-baseline gap-2">
+                          <span className="text-lg font-bold text-red-600">
+                            {product.price.toLocaleString()}₫
+                          </span>
+                          {product.originalPrice > product.price && (
+                            <span className="text-sm text-gray-400 line-through">
+                              {product.originalPrice.toLocaleString()}₫
+                            </span>
+                          )}
+                        </div>
+
+                        <button className="mt-4 w-full bg-gray-100 text-gray-800 py-2 rounded-lg hover:bg-blue-600 hover:text-white transition duration-300">
+                          Thêm vào giỏ
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+
+              <div className="mt-8 flex justify-center">
+                <Pagination 
+                  currentPage={pagination.page}
+                  pageSize={pagination.pageSize}
+                  total={pagination.total}
+                  onChange={handlePageChange}
+                />
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-gray-500">Không tìm thấy sản phẩm phù hợp</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
