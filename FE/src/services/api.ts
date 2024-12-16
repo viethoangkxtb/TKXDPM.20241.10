@@ -2,7 +2,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'http://103.97.132.198:55550/api/v1',
+  baseURL: 'https://aims.maiminhhoang.id.vn/api/v1',
   headers: {
     'Content-Type': 'application/json'
   }
