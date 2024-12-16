@@ -75,8 +75,8 @@ const productSlice = createSlice({
       })
       .addCase(searchProducts.fulfilled, (state, action) => {
         state.loading = false
-        state.items = action.payload.items
-        state.pagination.total = action.payload.total
+        state.items = action.payload.data?.items || []
+        state.pagination.total = action.payload.data?.totalItems || 0
       })
       .addCase(searchProducts.rejected, (state, action) => {
         state.loading = false
@@ -89,7 +89,7 @@ const productSlice = createSlice({
       .addCase(getProductById.fulfilled, (state, action) => {
         state.loading = false
         // Add or update product in items array
-        const index = state.items.findIndex(item => item.id === action.payload.id)
+        const index = state.items.findIndex(item => item.id === action.payload.data?.id)
         if (index !== -1) {
           state.items[index] = action.payload
         } else {

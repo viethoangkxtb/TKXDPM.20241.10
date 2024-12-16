@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { RootState } from '../store'
+import { RootState, AppDispatch } from '../store'
 import { searchProducts, setFilters, setPage } from '../store/productSlice'
 import ProductFilter from '../components/product/ProductFilter'
 import { Alert } from '@/components/ui/alert'
@@ -11,7 +11,7 @@ import { Pagination } from '@/components/ui/pagination'
 const ProductList = () => {
   const { categoryId } = useParams()
   const [searchParams] = useSearchParams()
-  const dispatch = useDispatch()
+  const dispatch: AppDispatch = useDispatch()
 
   const { items, loading, error, pagination, filters } = useSelector(
     (state: RootState) => state.products
