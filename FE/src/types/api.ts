@@ -66,3 +66,4 @@ export interface ApiResponse<T> {
     currentPage: number
     totalPages: number
   }
+  

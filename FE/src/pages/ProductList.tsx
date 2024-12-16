@@ -1,159 +1,372 @@
-// src/pages/ProductList.tsx
-import { useEffect } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
-import { RootState, AppDispatch } from '../store'
-import { searchProducts, setFilters, setPage } from '../store/productSlice'
-import ProductFilter from '../components/product/ProductFilter'
+import { useEffect, useState } from 'react'
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
+import { AppDispatch } from '@/store'
+import { searchMedia } from '@/store/mediaSlice'
+import { addToCart } from '@/store/cartSlice'
+import ProductFilter from '@/components/product/ProductFilter'
 import { Alert } from '@/components/ui/alert'
 import { Pagination } from '@/components/ui/pagination'
+import { ShoppingCart, Eye, Heart, ArrowRight, ChevronRight } from 'lucide-react'
+import { Media } from '@/types/api'
+import { toast } from 'react-toastify'
 
-const ProductList = () => {
-  const { categoryId } = useParams()
-  const [searchParams] = useSearchParams()
-  const dispatch: AppDispatch = useDispatch()
+// Types
+interface CategoryOption {
+  id: string
+  name: string
+  icon?: string
+}
 
-  const { items, loading, error, pagination, filters } = useSelector(
-    (state: RootState) => state.products
-  )
+interface SortOption {
+  value: string
+  label: string
+}
 
-  useEffect(() => {
-    const newFilters = {
-      mediaType: categoryId,
-      searchTerm: searchParams.get('q') || undefined,
-      author: searchParams.get('author') || undefined,
-      publisher: searchParams.get('publisher') || undefined
+// Constants
+const CATEGORIES: CategoryOption[] = [
+  { id: 'business', name: 'Kinh Doanh' },
+  { id: 'literature', name: 'Văn Học' },
+  { id: 'children', name: 'Thiếu Nhi' },
+  { id: 'education', name: 'Giáo Dục' },
+  { id: 'foreign-language', name: 'Sách Ngoại Ngữ' },
+  { id: 'psychology', name: 'Tâm Lý - Kỹ Năng Sống' }
+]
+
+const SORT_OPTIONS: SortOption[] = [
+  { value: 'newest', label: 'Mới nhất' },
+  { value: 'price-asc', label: 'Giá tăng dần' },
+  { value: 'price-desc', label: 'Giá giảm dần' },
+  { value: 'bestseller', label: 'Bán chạy nhất' },
+  { value: 'discount', label: 'Giảm giá nhiều' }
+]
+
+// Loading Skeleton
+const ProductSkeleton = () => (
+  <div className="animate-pulse">
+    <div className="aspect-[2/3] bg-gray-200 rounded-lg mb-4"></div>
+    <div className="space-y-2">
+      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+      <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+    </div>
+  </div>
+)
+
+// Product Card Component
+interface ProductCardProps {
+  product: Media
+  onAddToCart: (id: string) => Promise<void>
+}
+
+const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
+  const navigate = useNavigate()
+  const [showDetails, setShowDetails] = useState(false)
+  const [isAdding, setIsAdding] = useState(false)
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsAdding(true)
+    try {
+      await onAddToCart(product.id)
+      toast.success('Đã thêm vào giỏ hàng!')
+      const shouldViewCart = window.confirm('Thêm vào giỏ hàng thành công! Bạn có muốn xem giỏ hàng?')
+      if (shouldViewCart) {
+        navigate('/cart')
+      }
+    } catch (error) {
+      toast.error('Có lỗi xảy ra khi thêm vào giỏ hàng')
+    } finally {
+      setIsAdding(false)
     }
-    dispatch(setFilters(newFilters))
-  }, [categoryId, searchParams, dispatch])
-
-  useEffect(() => {
-    dispatch(searchProducts({
-      ...filters,
-      page: pagination.page,
-      pageSize: pagination.pageSize
-    }))
-  }, [filters, pagination.page, pagination.pageSize, dispatch])
-
-  const handlePageChange = (page: number) => {
-    dispatch(setPage(page))
   }
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    )
+  const handleViewDetail = (e: React.MouseEvent) => {
+    e.preventDefault()
+    navigate(`/product/${product.id}`)
   }
 
-  if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <Alert variant="destructive">
-          <p>{error}</p>
-        </Alert>
-      </div>
-    )
+  const handleAddToWishlist = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    toast.success('Đã thêm vào danh sách yêu thích!')
+    navigate('/wishlist')
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid grid-cols-4 gap-6">
-        {/* Sidebar filters */}
-        <div className="col-span-1 hidden lg:block">
-          <ProductFilter />
+    <div 
+      className="group relative bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300"
+      onClick={handleViewDetail}
+    >
+      {/* Discount badge if available */}
+      {product.price < (product.price * 1.2) && (
+        <div className="absolute top-2 right-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+          -{Math.round((1 - product.price / (product.price * 1.2)) * 100)}%
         </div>
+      )}
 
-        {/* Product grid */}
-        <div className="col-span-4 lg:col-span-3">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-2xl font-bold">
-              {categoryId === 'business' && 'Sách Kinh Doanh'}
-              {categoryId === 'literature' && 'Sách Văn Học'}
-              {categoryId === 'children' && 'Sách Thiếu Nhi'}
-              {categoryId === 'education' && 'Sách Giáo Dục'}
-            </h1>
-            
-            <div className="flex items-center space-x-4">
-              <span className="text-gray-500">
-                {pagination.total} sản phẩm
-              </span>
-              
-              <select className="input-field max-w-[200px]">
-                <option value="newest">Mới nhất</option>
-                <option value="price-asc">Giá tăng dần</option>
-                <option value="price-desc">Giá giảm dần</option>
-                <option value="bestseller">Bán chạy nhất</option>
-              </select>
+      {/* Image container */}
+      <div className="aspect-[2/3] relative overflow-hidden bg-gray-100">
+        <img
+          src={product.imageUrl || '/api/placeholder/300/450'}
+          alt={product.name}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
+        />
+        
+        {/* Quick actions overlay */}
+        <div 
+          className={`absolute inset-0 bg-black/70 flex items-center justify-center transition-opacity duration-300
+            ${showDetails ? 'opacity-100' : 'opacity-0'}`}
+          onMouseEnter={() => setShowDetails(true)}
+          onMouseLeave={() => setShowDetails(false)}
+        >
+          <div className="text-white p-6 text-center transform transition-transform duration-300 translate-y-4 group-hover:translate-y-0">
+            <h4 className="font-bold mb-2 line-clamp-2">{product.name}</h4>
+            <p className="text-sm mb-2 text-gray-300">{product.author}</p>
+            <p className="text-sm mb-4 text-gray-300">{product.publisherName}</p>
+            <div className="flex gap-3 justify-center">
+              <button
+                className="p-2 rounded-full bg-white/20 hover:bg-white/40 transition transform hover:scale-110"
+                onClick={handleViewDetail}
+                title="Xem chi tiết"
+              >
+                <Eye className="w-5 h-5" />
+              </button>
+              <button
+                className={`p-2 rounded-full transition transform hover:scale-110 ${
+                  isAdding ? 'bg-green-500' : 'bg-white/20 hover:bg-white/40'
+                }`}
+                onClick={handleAddToCart}
+                disabled={isAdding}
+                title="Thêm vào giỏ hàng"
+              >
+                <ShoppingCart className="w-5 h-5" />
+              </button>
+              <button
+                className="p-2 rounded-full bg-white/20 hover:bg-white/40 transition transform hover:scale-110"
+                onClick={handleAddToWishlist}
+                title="Thêm vào yêu thích"
+              >
+                <Heart className="w-5 h-5" />
+              </button>
             </div>
           </div>
+        </div>
+      </div>
 
-          {items.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {items.map(product => (
-                  <div key={product.id} className="group">
-                    <div className="relative bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
-                      <div className="aspect-w-3 aspect-h-4">
-                        <img 
-                          src={product.imageUrl || 'https://placehold.co/300x400'} 
-                          alt={product.title}
-                          className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      
-                      {product.discount > 0 && (
-                        <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
-                          -{product.discount}%
-                        </div>
-                      )}
+      {/* Product info */}
+      <div className="p-4">
+        <h3 className="font-medium text-gray-900 group-hover:text-blue-600 transition line-clamp-2 min-h-[48px]">
+          {product.name}
+        </h3>
+        <p className="text-sm text-gray-500 mt-1">{product.author}</p>
+        <div className="mt-2 flex items-baseline gap-2">
+          <span className="text-lg font-bold text-red-600">
+            {product.price.toLocaleString()}₫
+          </span>
+          {product.price < (product.price * 1.2) && (
+            <span className="text-sm text-gray-400 line-through">
+              {(product.price * 1.2).toLocaleString()}₫
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
-                      <div className="p-4">
-                        <div className="text-sm text-gray-500 mb-1">
-                          {product.publisher}
-                        </div>
-                        <h3 className="font-medium line-clamp-2 group-hover:text-blue-600 transition">
-                          {product.title}
-                        </h3>
-                        <div className="text-sm text-gray-500 mt-1">
-                          {product.author}
-                        </div>
+// Main Component
+const ProductList = () => {
+  const navigate = useNavigate()
+  const { categoryId } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const dispatch: AppDispatch = useDispatch()
 
-                        <div className="mt-2 flex items-baseline gap-2">
-                          <span className="text-lg font-bold text-red-600">
-                            {product.price.toLocaleString()}₫
-                          </span>
-                          {product.originalPrice > product.price && (
-                            <span className="text-sm text-gray-400 line-through">
-                              {product.originalPrice.toLocaleString()}₫
-                            </span>
-                          )}
-                        </div>
+  // States
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [products, setProducts] = useState<Media[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'newest')
 
-                        <button className="mt-4 w-full bg-gray-100 text-gray-800 py-2 rounded-lg hover:bg-blue-600 hover:text-white transition duration-300">
-                          Thêm vào giỏ
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+  // Handlers
+  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newSort = e.target.value
+    setSortBy(newSort)
+    setSearchParams(prev => {
+      prev.set('sort', newSort)
+      return prev
+    })
+  }
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleCategoryChange = (category: string) => {
+    navigate(`/category/${category}`)
+    setCurrentPage(1)
+  }
+
+  // API integration
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        const result = await dispatch(searchMedia({
+          mediaType: 'Book',
+          page: currentPage,
+          pageSize: 12,
+          categoryId,
+          searchTerm: searchParams.get('q') || undefined,
+          author: searchParams.get('author') || undefined,
+          publisher: searchParams.get('publisher') || undefined,
+          sortBy,
+        })).unwrap()
+
+        if (result) {
+          setProducts(result.items)
+          setTotalPages(result.totalPages)
+        }
+      } catch (error) {
+        setError('Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại sau.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchProducts()
+  }, [dispatch, categoryId, searchParams, currentPage, sortBy])
+
+  const handleAddToCart = async (mediaId: string) => {
+    try {
+      await dispatch(addToCart({
+        mediaId,
+        quantity: 1
+      })).unwrap()
+    } catch (error) {
+      throw error
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Breadcrumb */}
+      <div className="bg-white border-b">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <a href="/" className="hover:text-blue-600">Trang chủ</a>
+            <ChevronRight className="w-4 h-4" />
+            <span className="text-gray-900">
+              {CATEGORIES.find(cat => cat.id === categoryId)?.name || 'Tất cả sách'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        {/* Category quick links */}
+        <div className="flex gap-4 mb-8 overflow-x-auto pb-4 scrollbar-hide">
+          {CATEGORIES.map((category) => (
+            <button
+              key={category.id}
+              onClick={() => handleCategoryChange(category.id)}
+              className={`px-6 py-2 rounded-full whitespace-nowrap transition-all
+                ${categoryId === category.id 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-4 gap-8">
+          {/* Sidebar */}
+          <div className="col-span-1">
+            <ProductFilter />
+          </div>
+
+          {/* Main content */}
+          <div className="col-span-3">
+            {/* Header */}
+            <div className="flex justify-between items-center mb-6">
+              <h1 className="text-2xl font-bold">
+                {CATEGORIES.find(cat => cat.id === categoryId)?.name || 'Tất cả sách'}
+              </h1>
+              <div className="flex items-center gap-4">
+                <select 
+                  className="input-field max-w-[200px]"
+                  value={sortBy}
+                  onChange={handleSortChange}
+                >
+                  {SORT_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Error message */}
+            {error && (
+              <Alert variant="destructive" className="mb-6">
+                {error}
+              </Alert>
+            )}
+
+            {/* Products grid */}
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <ProductSkeleton key={i} />
                 ))}
               </div>
-
-              <div className="mt-8 flex justify-center">
-                <Pagination 
-                  currentPage={pagination.page}
-                  pageSize={pagination.pageSize}
-                  total={pagination.total}
-                  onChange={handlePageChange}
-                />
+            ) : products.length > 0 ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {products.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onAddToCart={handleAddToCart}
+                    />
+                  ))}
+                </div>
+                
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-8">
+                    <Pagination
+                      currentPage={currentPage}
+                      pageSize={12}
+                      total={totalPages * 12}
+                      onChange={handlePageChange}
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-gray-500 mb-4">Không tìm thấy sản phẩm phù hợp</p>
+                <button
+                  onClick={() => {
+                    setSearchParams(new URLSearchParams())
+                    setCurrentPage(1)
+                  }}
+                  className="text-blue-600 hover:text-blue-700"
+                >
+                  Xóa bộ lọc
+                </button>
               </div>
-            </>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-gray-500">Không tìm thấy sản phẩm phù hợp</p>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
