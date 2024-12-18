@@ -36,6 +36,7 @@ export interface ApiResponse<T> {
     mediaName: string
     quantity: number
     price: number
+    imageUrl?: string 
   }
   
   export interface Cart {
