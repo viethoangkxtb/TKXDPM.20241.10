@@ -49,7 +49,7 @@ const Checkout = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-
+  
     try {
       setLoading(true)
       
@@ -57,7 +57,7 @@ const Checkout = () => {
       if (!formData.phone || !formData.address || !formData.district || !formData.city) {
         throw new Error("Vui lòng điền đầy đủ thông tin giao hàng")
       }
-
+  
       // Format data for API
       const orderData = {
         deliveryInfo: {
@@ -69,13 +69,20 @@ const Checkout = () => {
         },
         selectedMediaIds: items.map(item => item.mediaId)
       }
-
+  
       // Create order
-      const result = await dispatch(createOrder(orderData)).unwrap()
+      await dispatch(createOrder(orderData)).unwrap()
       
-      // Redirect to payment result page
-      navigate(`/payment-result?status=success&orderId=${result.id}`)
-      
+      // Thanh toán COD - chuyển đến trang kết quả trực tiếp
+      if (formData.paymentMethod === 'cod') {
+        navigate('/payment-result?status=success')
+      } 
+      // Thanh toán banking - tạm thời cũng chuyển đến success 
+      // (Sau này sẽ tích hợp cổng thanh toán)
+      else {
+        navigate('/payment-result?status=success') 
+      }
+  
     } catch (err: any) {
       setError(err.message || "Có lỗi xảy ra khi đặt hàng")
       toast.error(err.message || "Có lỗi xảy ra khi đặt hàng")
@@ -83,7 +90,6 @@ const Checkout = () => {
       setLoading(false)
     }
   }
-
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-6xl mx-auto">
