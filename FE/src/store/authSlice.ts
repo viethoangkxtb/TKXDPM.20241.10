@@ -11,7 +11,7 @@ interface AuthState {
 }
 
 const initialState: AuthState = {
-  user: null,
+  user: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null,
   token: localStorage.getItem('token'),
   loading: false,
   error: null
@@ -23,7 +23,11 @@ export const login = createAsyncThunk(
     try {
       const response = await authService.login(credentials)
       const { token, user } = response.data.data!
+      
+      // Lưu cả token và user info vào localStorage
       localStorage.setItem('token', token)
+      localStorage.setItem('user', JSON.stringify(user))
+      
       return { token, user }
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Login failed')
@@ -45,6 +49,9 @@ export const register = createAsyncThunk(
   }
 )
 
+
+
+// Sửa lại action logout để xóa cả user info
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -53,8 +60,10 @@ const authSlice = createSlice({
       state.user = null
       state.token = null
       localStorage.removeItem('token')
+      localStorage.removeItem('user')
     }
   },
+
   extraReducers: (builder) => {
     builder
       // Login
