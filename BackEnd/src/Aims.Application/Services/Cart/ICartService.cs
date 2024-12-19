@@ -11,11 +11,11 @@ namespace Aims.Application.Services.Cart
 {
     public interface ICartService
     {
-        Task<CartDto> GetCart(Guid userId);
-        Task AddToCart(Guid userId, Guid mediaId, int quantity);
-        Task RemoveFromCart(Guid userId, Guid mediaId);
-        Task UpdateCartItemQuantity(Guid userId, Guid mediaId, int quantity);
-        Task ClearCart(Guid userId);
-        Task<OrderDto> CreateOrderFromCart(Guid userId, Dictionary<string, string> deliveryInfo, Guid[] selectedMediaIds);
+        Task<CartDto> GetCart(Guid? userId = null, string? sessionId = null);
+        Task AddToCart(Guid? userId, string? sessionId, Guid mediaId, int quantity);
+        Task RemoveFromCart(Guid? userId, string? sessionId, Guid mediaId);
+        Task UpdateCartItemQuantity(Guid? userId, string? sessionId, Guid mediaId, int quantity);
+        Task ClearCart(Guid? userId, string? sessionId);
+        //Task<OrderDto> CreateOrderFromCart(Guid? userId, string? sessionId, Dictionary<string, string> deliveryInfo, Guid[] selectedMediaIds);
     }
 }

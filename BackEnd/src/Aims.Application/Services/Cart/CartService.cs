@@ -2,6 +2,7 @@
 using Aims.Application.DTO.Cart;
 using Aims.Application.DTO.Order;
 using Aims.Application.Services.Media;
+using Aims.Application.Services.Shipping;
 using Aims.Domain.Common.Exceptions;
 using Aims.Domain.Entities;
 using FluentValidation;
@@ -23,14 +24,16 @@ namespace Aims.Application.Services.Cart
         private readonly IValidator<AddToCartRequest> _addToCartValidator;
         private readonly IValidator<UpdateCartItemRequest> _updateCartItemValidator;
         private readonly IValidator<CreateOrderFromCartRequest> _createOrderValidator;
+        private readonly IShippingService _shippingService;
+
         public CartService(
             IApplicationDbContext context,
             IMediaService mediaService,
             ILogger<CartService> logger,
             IValidator<AddToCartRequest> addToCartValidator,
-        IValidator<UpdateCartItemRequest> updateCartItemValidator,
-        IValidator<CreateOrderFromCartRequest> createOrderValidator
-            )
+            IValidator<UpdateCartItemRequest> updateCartItemValidator,
+            IValidator<CreateOrderFromCartRequest> createOrderValidator,
+            IShippingService shippingService)
         {
             _context = context;
             _mediaService = mediaService;
@@ -38,11 +41,12 @@ namespace Aims.Application.Services.Cart
             _addToCartValidator = addToCartValidator;
             _updateCartItemValidator = updateCartItemValidator;
             _createOrderValidator = createOrderValidator;
+            _shippingService = shippingService;
         }
 
-        public async Task<CartDto> GetCart(Guid userId)
+        public async Task<CartDto> GetCart(Guid? userId = null, string? sessionId = null)
         {
-            var cart = await GetCartWithItems(userId);
+            var cart = await GetCartWithItems(userId, sessionId);
             var mediaIds = cart.Items.Select(i => i.MediaId).ToList();
             var mediaItems = await _mediaService.GetMediaByIds(mediaIds);
 
@@ -61,9 +65,10 @@ namespace Aims.Application.Services.Cart
             return new CartDto(cart.Id, cartItems, total);
         }
 
-        public async Task AddToCart(Guid userId, Guid mediaId, int quantity)
+        public async Task AddToCart(Guid? userId, string? sessionId, Guid mediaId, int quantity)
         {
             await _addToCartValidator.ValidateAndThrowAsync(new AddToCartRequest(mediaId, quantity));
+
             var media = await _mediaService.GetMediaById(mediaId)
                 ?? throw new DomainException("Media not found");
 
@@ -72,11 +77,7 @@ namespace Aims.Application.Services.Cart
                 throw new DomainException("Not enough items in inventory");
             }
 
-            // Load cart with tracking
-            var cart = await _context.Carts
-                .Include(c => c.Items)
-                .FirstOrDefaultAsync(c => c.UserId == userId)
-                ?? throw new DomainException("Cart not found");
+            var cart = await GetCartWithItems(userId, sessionId);
 
             try
             {
@@ -87,9 +88,7 @@ namespace Aims.Application.Services.Cart
                 }
                 else
                 {
-                    // Create new cart item and explicitly set the Cart
                     var newCartItem = new CartItem(cart.Id, mediaId, quantity);
-
                     _context.CartItems.Add(newCartItem);
                 }
 
@@ -103,11 +102,11 @@ namespace Aims.Application.Services.Cart
             }
         }
 
-        public async Task UpdateCartItemQuantity(Guid userId, Guid mediaId, int quantity)
+        public async Task UpdateCartItemQuantity(Guid? userId, string? sessionId, Guid mediaId, int quantity)
         {
             await _updateCartItemValidator.ValidateAndThrowAsync(new UpdateCartItemRequest(quantity));
 
-            var cart = await GetCartWithItems(userId);
+            var cart = await GetCartWithItems(userId, sessionId);
             var cartItem = cart.Items.FirstOrDefault(i => i.MediaId == mediaId)
                 ?? throw new DomainException("Item not found in cart");
 
@@ -123,89 +122,120 @@ namespace Aims.Application.Services.Cart
             await _context.SaveChangesAsync(CancellationToken.None);
         }
 
-        public async Task RemoveFromCart(Guid userId, Guid mediaId)
+        public async Task RemoveFromCart(Guid? userId, string? sessionId, Guid mediaId)
         {
-            var cart = await GetCartWithItems(userId);
+            var cart = await GetCartWithItems(userId, sessionId);
             cart.RemoveItem(mediaId);
             await _context.SaveChangesAsync(CancellationToken.None);
         }
 
-        public async Task ClearCart(Guid userId)
+        public async Task ClearCart(Guid? userId, string? sessionId)
         {
-            var cart = await GetCartWithItems(userId);
+            var cart = await GetCartWithItems(userId, sessionId);
             cart.Clear();
             await _context.SaveChangesAsync(CancellationToken.None);
         }
 
-        public async Task<OrderDto> CreateOrderFromCart(Guid userId, Dictionary<string, string> deliveryInfo, Guid[] selectedMediaIds)
+        //public async Task<OrderDto> CreateOrderFromCart(Guid? userId, string? sessionId, Dictionary<string, string> deliveryInfo, Guid[] selectedMediaIds)
+        //{
+        //    await _createOrderValidator.ValidateAndThrowAsync(new CreateOrderFromCartRequest(deliveryInfo, selectedMediaIds));
+
+        //    // Get cart and validate items
+        //    var cart = await GetCartWithItems(userId, sessionId);
+        //    var selectedItems = cart.Items.Where(i => selectedMediaIds.Contains(i.MediaId)).ToList();
+
+        //    if (!selectedItems.Any())
+        //        throw new DomainException("No items selected for order");
+
+        //    // Get user if authenticated
+        //    User? user = null;
+        //    if (userId.HasValue)
+        //    {
+        //        user = await _context.Users.FindAsync(userId.Value)
+        //            ?? throw new DomainException("User not found");
+        //    }
+
+        //    // Calculate shipping fee
+        //    var shippingRequest = new ShippingCalculationRequest(
+        //        Province: deliveryInfo["province"],
+        //        District: deliveryInfo["district"],
+        //        IsRushShipping: bool.Parse(deliveryInfo["isRushShipping"]),
+        //        Items: selectedItems.Select(i => new OrderItemDto(i.MediaId, "", i.Quantity, 0)).ToList()
+        //    );
+
+        //    var shippingCalc = await _shippingService.CalculateShippingFee(shippingRequest);
+
+        //    // Create order
+        //    var order = new Order(deliveryInfo, shippingCalc.ShippingFee, user, sessionId);
+
+        //    // Add order items and update inventory
+        //    var mediaItems = await _context.Medias
+        //        .Where(m => selectedMediaIds.Contains(m.Id))
+        //        .ToListAsync();
+
+        //    foreach (var item in selectedItems)
+        //    {
+        //        var media = mediaItems.FirstOrDefault(m => m.Id == item.MediaId)
+        //            ?? throw new DomainException($"Media {item.MediaId} not found");
+
+        //        if (media.InventoryQuantity < item.Quantity)
+        //        {
+        //            throw new DomainException($"Not enough inventory for {media.Name}. Available: {media.InventoryQuantity}");
+        //        }
+
+        //        order.AddOrderItem(media, item.Quantity);
+        //        media.SetInventoryQuantity(media.InventoryQuantity - item.Quantity);
+
+        //        // Remove ordered items from cart
+        //        cart.RemoveItem(item.MediaId);
+        //    }
+
+        //    // Create invoice
+        //    order.CreateInvoice();
+
+        //    // Save changes
+        //    await _context.Orders.AddAsync(order);
+        //    await _context.SaveChangesAsync(CancellationToken.None);
+
+        //    // Return order DTO
+        //    return new OrderDto(
+        //        order.Id,
+        //        order.Status,
+        //        order.CreatedAt,
+        //        order.Invoice!.Amount,
+        //        order.OrderItems.Select(item => new OrderItemDto(
+        //            item.MediaId,
+        //            mediaItems.First(m => m.Id == item.MediaId).Name,
+        //            item.Quantity,
+        //            item.Price
+        //        )).ToList()
+        //    );
+        //}
+
+        private async Task<Domain.Entities.Cart> GetCartWithItems(Guid? userId = null, string? sessionId = null)
         {
-            await _createOrderValidator.ValidateAndThrowAsync(new CreateOrderFromCartRequest(deliveryInfo, selectedMediaIds));
-            // Get cart and validate items
-            var cart = await GetCartWithItems(userId);
-            var selectedItems = cart.Items.Where(i => selectedMediaIds.Contains(i.MediaId)).ToList();
+            var query = _context.Carts.Include(c => c.Items);
 
-            if (!selectedItems.Any())
-                throw new DomainException("No items selected for order");
-
-            // Get user
-            var user = await _context.Users.FindAsync(userId)
-                ?? throw new DomainException("User not found");
-
-            // Get media items for pricing
-            var mediaItems = await _mediaService.GetMediaByIds(selectedItems.Select(i => i.MediaId));
-
-            // Create order
-            var order = new Order(deliveryInfo, CalculateShippingFee(selectedItems), user);
-
-            // Add order items
-            foreach (var item in selectedItems)
+            if (userId.HasValue)
             {
-                var media = mediaItems.First(m => m.Id == item.MediaId);
-                order.AddOrderItem(
-                    await _context.Medias.FindAsync(item.MediaId)
-                        ?? throw new DomainException($"Media {item.MediaId} not found"),
-                    item.Quantity
-                );
-
-                // Remove ordered items from cart
-                cart.RemoveItem(item.MediaId);
+                return await query.FirstOrDefaultAsync(c => c.UserId == userId)
+                    ?? throw new DomainException("Cart not found");
             }
-
-            // Create invoice
-            order.CreateInvoice();
-
-            // Save changes
-            await _context.Orders.AddAsync(order);
-            await _context.SaveChangesAsync(CancellationToken.None);
-
-            // Return order DTO
-            return new OrderDto(
-                order.Id,
-                order.Status,
-                order.CreatedAt,
-                order.Invoice!.Amount,
-                order.OrderItems.Select(item => new OrderItemDto(
-                    item.MediaId,
-                    mediaItems.First(m => m.Id == item.MediaId).Name,
-                    item.Quantity,
-                    item.Price
-                )).ToList()
-            );
-        }
-
-        private async Task<Domain.Entities.Cart> GetCartWithItems(Guid userId)
-        {
-            return await _context.Carts
-                .Include(c => c.Items)
-                .FirstOrDefaultAsync(c => c.UserId == userId)
-                ?? throw new DomainException("Cart not found");
-        }
-
-        private decimal CalculateShippingFee(List<CartItem> items)
-        {
-            // Simple shipping fee calculation based on number of items
-            var totalItems = items.Sum(i => i.Quantity);
-            return totalItems * 0.5m; // $0.50 per item
+            else if (!string.IsNullOrEmpty(sessionId))
+            {
+                var cart = await query.FirstOrDefaultAsync(c => c.SessionId == sessionId);
+                if (cart == null)
+                {
+                    cart = new Domain.Entities.Cart(null, sessionId);
+                    await _context.Carts.AddAsync(cart);
+                    await _context.SaveChangesAsync(CancellationToken.None);
+                }
+                return cart;
+            }
+            else
+            {
+                throw new DomainException("Either userId or sessionId must be provided");
+            }
         }
     }
 }
