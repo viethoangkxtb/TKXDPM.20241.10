@@ -152,7 +152,29 @@ namespace Aims.Infrastructure.Data.Extensions
                     700,
                     isCanRushShip: true,
                     weight: 0.15m
-                )
+                ),
+                // Add more Books
+                new Book("Refactoring", "Martin Fowler", "Addison-Wesley", "https://image.api.playstation.com/vulcan/ap/rnd/202405/2306/e940c07107a4cefbbedbbd53451e26f0dbf292dcfab6c307.png", 31000.00m, 456, true, 0.85m),
+                new Book("Effective Java", "Joshua Bloch", "Addison-Wesley", "https://i.pinimg.com/736x/24/f5/d8/24f5d8714ae7341a8d51f442011eee7b.jpg", 32000.00m, 416, true, 0.9m),
+                new Book("Java Concurrency in Practice", "Brian Goetz", "Addison-Wesley", "https://static.wikia.nocookie.net/onepiece/images/6/6b/Slide_1_preview.png/revision/latest/scale-to-width-down/860?cb=20230718045122", 35000.00m, 432, true, 0.95m),
+                new Book("Code Complete", "Steve McConnell", "Microsoft Press", "https://platform.polygon.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/23612838/5265_SeriesHeaders_OP_2000x800_wm.jpg?quality=90&strip=all&crop=18.85,0,40,100", 37000.00m, 900, true, 1.2m),
+                new Book("The Pragmatic Programmer", "Andrew Hunt", "Addison-Wesley", "https://cellphones.com.vn/sforum/wp-content/uploads/2022/06/1-5.jpg", 28000.00m, 352, true, 0.8m),
+                new Book("Patterns of Enterprise Application Architecture", "Martin Fowler", "Addison-Wesley", "https://sm.ign.com/t/ign_in/lists/h/how-to-wat/how-to-watch-one-piece-in-order-including-movies_ejvj.1200.jpg", 39000.00m, 560, true, 1.0m),
+                new Book("You Don't Know JS", "Kyle Simpson", "O'Reilly Media", "https://anhnail.com/wp-content/uploads/2024/11/naruto-hinh-anh.jpg", 24000.00m, 350, true, 0.6m),
+                // Add more DVDs
+                new DVD("Avatar", "James Cameron", "20th Century Fox", "https://upload.wikimedia.org/wikipedia/vi/c/c7/Naruto_Volume_1_manga_cover.jpg", 22000.00m, 162, new[] {'A'}, true, 0.25m),
+                new DVD("Interstellar", "Christopher Nolan", "Paramount Pictures", "https://rukminim2.flixcart.com/image/850/1000/xif0q/poster/j/i/s/small-anime-poster-of-naruto-uzumaki-from-the-anime-series-original-imagtbtahyqqd9qg.jpeg?q=90&crop=false", 21000.00m, 169, new[] {'A', 'B'}, true, 0.3m),
+                new DVD("The Godfather", "Francis Ford Coppola", "Paramount Pictures", "https://m.media-amazon.com/images/M/MV5BODlhNTQ3ZDgtMDJlMC00YzdmLWE3ZTMtOWNmMTZkN2I2MzI5XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg", 20000.00m, 175, new[] {'A'}, true, 0.28m),
+                new DVD("The Dark Knight", "Christopher Nolan", "Warner Bros", "https://www.wog.ch/nas/screens/P5/p5_fairytail2e.jpg", 19000.00m, 152, new[] {'A', 'B'}, true, 0.25m),
+                new DVD("Pulp Fiction", "Quentin Tarantino", "Miramax", "https://diaocdangmuasaigon.com/wp-content/uploads/2024/10/anime-cute-1IonYuD.jpg", 18000.00m, 154, new[] {'A'}, true, 0.2m),
+                new DVD("Fight Club", "David Fincher", "20th Century Fox", "https://images8.alphacoders.com/134/1348853.png", 17000.00m, 139, new[] {'A', 'B'}, true, 0.22m),
+                 // Add more CDs
+                new CD("Back in Black", "AC/DC", "Atlantic Records", "https://storage.googleapis.com/pod_public/1300/207360.jpg", 13000.00m, 600, true, 0.14m),
+                new CD("Hotel California", "Eagles", "Asylum", "https://i.ytimg.com/vi/BdMP7OZG1DE/maxresdefault.jpg", 12000.00m, 650, true, 0.13m),
+                new CD("1989", "Taylor Swift", "Big Machine", "https://m.media-amazon.com/images/I/81YqH88N8vL._AC_UF1000,1000_QL80_.jpg", 15000.00m, 800, true, 0.16m),
+                new CD("Reputation", "Taylor Swift", "Big Machine", "https://assetsio.gnwcdn.com/Honkai-Star-Rail-review.webp?width=1200&height=600&fit=crop&enable=upscale&auto=webp", 16000.00m, 850, true, 0.18m),
+                new CD("Nevermind", "Nirvana", "DGC", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6UWrA-83SyzE24KfGCc-2VXq0zXeFTdM_DK4IbhsqZqANZd4z6wwr_T-_Bp5Co8Xtm-0&usqp=CAU", 14000.00m, 750, true, 0.15m),
+                new CD("Rumours", "Fleetwood Mac", "Warner Bros", "https://fastcdn.hoyoverse.com/content-v2/plat/125063/3eecb461546bc02936abc094a09c74f6_8649630653411851166.jpeg", 13000.00m, 600, true, 0.14m)
             };
 
                 foreach (var media in medias)

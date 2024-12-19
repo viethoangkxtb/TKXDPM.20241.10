@@ -57,12 +57,12 @@ namespace Aims.Api.Controllers
                 var transaction = await _paymentService.ProcessPaymentCallback(callbackData);
 
                 // Redirect to frontend with status
-                return Redirect($"https://your-frontend-url/payment/status?orderId={transaction.InvoiceId}&status={transaction.Status}");
+                return Redirect($"https://tkxdpm-btl.vercel.app/payment/status?orderId={transaction.InvoiceId}&status={transaction.Status}");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing payment callback");
-                return Redirect($"https://your-frontend-url/payment/error");
+                return Redirect($"https://tkxdpm-btl.vercel.app/payment/error");
             }
         }
     }
