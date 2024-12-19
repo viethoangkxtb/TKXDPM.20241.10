@@ -15,6 +15,7 @@ namespace Aims.Infrastructure.Data.Configurations
         {
             builder.HasKey(x => x.Id);
 
+            // Các cấu hình cơ bản không thay đổi
             builder.Property(x => x.Username)
                 .HasMaxLength(50)
                 .IsRequired();
@@ -36,14 +37,27 @@ namespace Aims.Infrastructure.Data.Configurations
             builder.Property(x => x.Role)
                 .IsRequired();
 
+            builder.Property(x => x.IsLocked)
+                .HasDefaultValue(false);
+
+            // Index cho username và email
             builder.HasIndex(x => x.Username)
                 .IsUnique();
 
             builder.HasIndex(x => x.Email)
                 .IsUnique();
 
-            builder.Property(x=>x.IsLocked)
-                .HasDefaultValue(false);
+            // Mối quan hệ một-một với Cart là optional
+            builder.HasOne(u => u.Cart)
+                .WithOne(c => c.User)
+                .HasForeignKey<Cart>(c => c.UserId)
+                .IsRequired(false);
+
+            // Mối quan hệ một-nhiều với Order là optional
+            builder.HasMany(u => u.Orders)
+                .WithOne(o => o.User)
+                .HasForeignKey(o => o.UserId)
+                .IsRequired(false);
         }
     }
 }

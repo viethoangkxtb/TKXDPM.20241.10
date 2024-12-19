@@ -39,6 +39,8 @@ namespace Aims.Infrastructure.Data.Migrations
                     ImageUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     InventoryQuantity = table.Column<int>(type: "int", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsCanRushShip = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Weight = table.Column<decimal>(type: "decimal(8,3)", nullable: false),
                     MediaType = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
                     NumberOfPages = table.Column<int>(type: "int", nullable: true),
                     CD_Capacity = table.Column<int>(type: "int", nullable: true),
@@ -78,19 +80,21 @@ namespace Aims.Infrastructure.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    SessionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Carts", x => x.Id);
+                    table.CheckConstraint("CK_Cart_UserIdOrSessionId", "([UserId] IS NOT NULL OR [SessionId] IS NOT NULL)");
                     table.ForeignKey(
                         name: "FK_Carts_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -98,9 +102,11 @@ namespace Aims.Infrastructure.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    SessionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     ShippingFee = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsRushShipping = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     DeliveryInfo = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
@@ -108,12 +114,13 @@ namespace Aims.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Orders", x => x.Id);
+                    table.CheckConstraint("CK_Order_UserIdOrSessionId", "([UserId] IS NOT NULL OR [SessionId] IS NOT NULL)");
                     table.ForeignKey(
                         name: "FK_Orders_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -226,10 +233,16 @@ namespace Aims.Infrastructure.Data.Migrations
                 column: "MediaId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Carts_SessionId",
+                table: "Carts",
+                column: "SessionId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Carts_UserId",
                 table: "Carts",
                 column: "UserId",
-                unique: true);
+                unique: true,
+                filter: "[UserId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CreditCards_CardNumber",
@@ -252,6 +265,16 @@ namespace Aims.Infrastructure.Data.Migrations
                 name: "IX_OrderMedias_OrderId",
                 table: "OrderMedias",
                 column: "OrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Orders_SessionId",
+                table: "Orders",
+                column: "SessionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Orders_Status",
+                table: "Orders",
+                column: "Status");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Orders_UserId",

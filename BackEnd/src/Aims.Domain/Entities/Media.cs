@@ -12,20 +12,25 @@ namespace Aims.Domain.Entities
     {
         public string Name { get; protected set; }
         public string Author { get; protected set; }
+        //is can rush ship
+        //weight
         public string PublisherName { get; protected set; }
         public string ImageUrl { get; protected set; }
         public int InventoryQuantity { get; protected set; }
         public decimal Price { get; protected set; }
+        public bool IsCanRushShip { get; protected set; }
+        public decimal Weight { get; protected set; } // in kilograms
         protected Media() { } // For EF Core
 
-        protected Media(string name, string author, string publisherName, string imageUrl, decimal price)
+        protected Media(string name, string author, string publisherName, string imageUrl, decimal price, bool isCanRushShip, decimal weight)
         {
             Name = name;
             Author = author;
             PublisherName = publisherName;
             ImageUrl = imageUrl;
             Price = price;
-            //UpdatedAt = DateTime.UtcNow;
+            IsCanRushShip = isCanRushShip;
+            Weight = weight;
         }
         public virtual void SetPrice(decimal price)
         {
@@ -41,6 +46,19 @@ namespace Aims.Domain.Entities
                 throw new InvalidOperationException("Quantity cannot be negative");
 
             InventoryQuantity = quantity;
+            UpdatedAt = DateTime.UtcNow;
+        }
+        public virtual void SetRushShipStatus(bool canRushShip)
+        {
+            IsCanRushShip = canRushShip;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public virtual void SetWeight(decimal weight)
+        {
+            if (weight < 0)
+                throw new InvalidOperationException("Weight cannot be negative");
+            Weight = weight;
             UpdatedAt = DateTime.UtcNow;
         }
     }
