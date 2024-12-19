@@ -54,7 +54,8 @@ namespace Aims.Application.Services.Payments
                 OrderId: order.Id.ToString(),
                 Amount: order.Invoice.Amount,
                 Description: $"Payment for order {order.Id}",
-                ReturnUrl: "https://localhost:55555/api/v1/Payment/callback",
+                //ReturnUrl: "https://localhost:55555/api/v1/Payment/callback",
+                ReturnUrl: "http://aims.maiminhhoang.id.vn/api/v1/Payment/callback",
                 IpAddress: ipAddress
             );
 
