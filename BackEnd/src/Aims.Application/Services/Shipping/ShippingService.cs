@@ -14,22 +14,21 @@ namespace Aims.Application.Services.Shipping
     {
         private readonly IApplicationDbContext _context;
         private readonly ILogger<ShippingService> _logger;
-        private readonly Dictionary<string, decimal> _provinceFees;
-
+        private const decimal HANOI_HCMC_BASE_FEE = 22000;
+        private const decimal OTHER_PROVINCE_BASE_FEE = 30000;
+        private const decimal ADDITIONAL_WEIGHT_FEE = 2500; // per 0.5kg
+        private const decimal RUSH_DELIVERY_FEE = 10000; // per item
+        private const decimal MAX_FREE_SHIPPING = 25000;
+        private const decimal FREE_SHIPPING_THRESHOLD = 100000;
+        private const decimal HANOI_HCMC_WEIGHT_LIMIT = 3.0m; // kg
+        private const decimal OTHER_PROVINCE_WEIGHT_LIMIT = 0.5m; // kg
         public ShippingService(
             IApplicationDbContext context,
             ILogger<ShippingService> logger)
         {
             _context = context;
             _logger = logger;
-            // Initialize with sample shipping fees per province
-            _provinceFees = new Dictionary<string, decimal>
-            {
-                {"Hà Nội", 15000},
-                {"Hồ Chí Minh", 15000},
-                {"Đà Nẵng", 20000},
-                // Add more provinces as needed
-            };
+          
         }
 
         public async Task<ShippingCalculationResponse> CalculateShippingFee(ShippingCalculationRequest request)
@@ -41,17 +40,28 @@ namespace Aims.Application.Services.Shipping
                     .Where(m => mediaIds.Contains(m.Id))
                     .ToListAsync();
 
-                var totalWeight = CalculateTotalWeight(mediaItems, request.Items);
-                var canRushShip = mediaItems.Any(m => m.IsCanRushShip);
-                var baseFee = GetBaseFee(request.Province);
-                var weightFee = CalculateWeightFee(totalWeight);
-                var rushFee = request.IsRushShipping && canRushShip ? CalculateRushFee(baseFee) : 0;
+                var maxTotalWeight = GetHeaviestItemTotalWeight(mediaItems, request.Items);
+                var canRushShip = CanRushShip(mediaItems, request.Province);
+                var totalOrderValue = CalculateTotalOrderValue(request.Items, mediaItems);
 
-                var totalFee = baseFee + weightFee + rushFee;
+                // Calculate regular shipping fee
+                var shippingFee = CalculateBaseShippingFee(request.Province, maxTotalWeight);
+
+                // Apply free shipping if eligible (not for rush delivery)
+                if (!request.IsRushShipping && IsEligibleForFreeShipping(totalOrderValue))
+                {
+                    shippingFee = Math.Max(0, shippingFee - MAX_FREE_SHIPPING);
+                }
+
+                // Add rush delivery fee if applicable
+                if (request.IsRushShipping && canRushShip)
+                {
+                    shippingFee += CalculateRushDeliveryFee(request.Items.Count);
+                }
 
                 return new ShippingCalculationResponse(
-                    ShippingFee: totalFee,
-                    TotalWeight: totalWeight,
+                    ShippingFee: shippingFee,
+                    TotalWeight: maxTotalWeight,
                     CanRushShip: canRushShip
                 );
             }
@@ -62,36 +72,83 @@ namespace Aims.Application.Services.Shipping
             }
         }
 
-        public Task<Dictionary<string, decimal>> GetProvinceFees()
+        //public Task<Dictionary<string, decimal>> GetProvinceFees()
+        //{
+        //    return Task.FromResult(_provinceFees);
+        //}
+
+        private bool CanRushShip(List<Domain.Entities.Media> mediaItems, string province)
         {
-            return Task.FromResult(_provinceFees);
+            // Only available in Hanoi and all items must support rush shipping
+            return IsHanoiInnerCity(province) && mediaItems.All(m => m.IsCanRushShip);
         }
 
-        private decimal GetBaseFee(string province)
-        {
-            return _provinceFees.GetValueOrDefault(province, 25000); // Default fee for other provinces
-        }
 
-        private decimal CalculateWeightFee(decimal totalWeight)
+        private decimal GetHeaviestItemTotalWeight(List<Domain.Entities.Media> mediaItems, List<OrderItemDto> orderItems)
         {
-            // Example: 5000 VND per kg after first kg
-            var extraWeight = Math.Max(0, totalWeight - 1);
-            return Math.Round(extraWeight * 5000);
-        }
-
-        private decimal CalculateRushFee(decimal baseFee)
-        {
-            // Rush fee is 50% of base fee
-            return baseFee * 0.5m;
-        }
-
-        private decimal CalculateTotalWeight(List<Aims.Domain.Entities.Media> mediaItems, List<OrderItemDto> orderItems)
-        {
-            return orderItems.Sum(item =>
+            var itemTotalWeights = orderItems.Select(item =>
             {
                 var media = mediaItems.First(m => m.Id == item.MediaId);
                 return media.Weight * item.Quantity;
             });
+
+            return itemTotalWeights.Max();
+        }
+
+        private decimal CalculateBaseShippingFee(string province, decimal totalWeight)
+        {
+            bool isHanoiOrHCM = IsHanoiOrHCMInnerCity(province);
+            decimal baseFee;
+            decimal baseWeightLimit;
+            decimal extraWeight;
+
+            if (isHanoiOrHCM)
+            {
+                baseFee = HANOI_HCMC_BASE_FEE;
+                baseWeightLimit = HANOI_HCMC_WEIGHT_LIMIT;
+            }
+            else
+            {
+                baseFee = OTHER_PROVINCE_BASE_FEE;
+                baseWeightLimit = OTHER_PROVINCE_WEIGHT_LIMIT;
+            }
+
+            if (totalWeight <= baseWeightLimit)
+                return baseFee;
+
+            extraWeight = totalWeight - baseWeightLimit;
+            var additionalWeightUnits = Math.Ceiling(extraWeight / 0.5m);
+            return baseFee + (additionalWeightUnits * ADDITIONAL_WEIGHT_FEE);
+        }
+
+        private decimal CalculateRushDeliveryFee(int numberOfItems)
+        {
+            return numberOfItems * RUSH_DELIVERY_FEE;
+        }
+
+        private bool IsEligibleForFreeShipping(decimal orderValue)
+        {
+            return orderValue >= FREE_SHIPPING_THRESHOLD;
+        }
+
+        private decimal CalculateTotalOrderValue(List<OrderItemDto> items, List<Domain.Entities.Media> mediaItems)
+        {
+            return items.Sum(item =>
+            {
+                var media = mediaItems.First(m => m.Id == item.MediaId);
+                return media.Price * item.Quantity;
+            });
+        }
+
+        private bool IsHanoiOrHCMInnerCity(string province)
+        {
+            return province.Equals("Hà Nội", StringComparison.OrdinalIgnoreCase) ||
+                   province.Equals("Hồ Chí Minh", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private bool IsHanoiInnerCity(string province)
+        {
+            return province.Equals("Hà Nội", StringComparison.OrdinalIgnoreCase);
         }
     }
 }
