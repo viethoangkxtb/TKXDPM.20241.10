@@ -12,8 +12,9 @@ namespace Aims.Domain.Entities
 
         private Book() : base() { }
 
-        public Book(string name, string author, string publisherName, string imageUrl, decimal price, int numberOfPages)
-        : base(name, author, publisherName, imageUrl, price)
+        public Book(string name, string author, string publisherName, string imageUrl, decimal price,
+                   int numberOfPages, bool isCanRushShip = true, decimal weight = 0.5m)
+               : base(name, author, publisherName, imageUrl, price, isCanRushShip, weight)
         {
             SetNumberOfPages(numberOfPages);
         }

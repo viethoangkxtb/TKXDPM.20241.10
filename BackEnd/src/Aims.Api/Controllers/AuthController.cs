@@ -72,21 +72,21 @@ namespace Aims.Api.Controllers
             try
             {
                 await _authService.VerifyEmail(token);
-                //return Redirect("https://your-frontend-url.com/login?verified=true");
-                return Ok(new ApiResponse<object>
-                {
-                    Succeeded = true,
-                    Message = "Email verified successfully. You can now log in to your account."
-                });
+                return Redirect("https://tkxdpm-btl.vercel.app/login?verified=true");
+                //return Ok(new ApiResponse<object>
+                //{
+                //    Succeeded = true,
+                //    Message = "Email verified successfully. You can now log in to your account."
+                //});
             }
             catch (DomainException ex)
             {
-                //return Redirect($"https://your-frontend-url.com/error?message={Uri.EscapeDataString(ex.Message)}");
-                return BadRequest(new ApiResponse<object>
-                {
-                    Succeeded = false,
-                    Message = ex.Message
-                });
+                return Redirect($"https://tkxdpm-btl.vercel.app/error?message={Uri.EscapeDataString(ex.Message)}");
+                //return BadRequest(new ApiResponse<object>
+                //{
+                //    Succeeded = false,
+                //    Message = ex.Message
+                //});
             }
         }
     }

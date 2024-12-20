@@ -3,6 +3,7 @@ using Aims.Application.Services.Auth;
 using Aims.Application.Services.Cart;
 using Aims.Application.Services.Media;
 using Aims.Application.Services.Payments;
+using Aims.Application.Services.Shipping;
 using Aims.Application.Settings;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -37,7 +38,7 @@ namespace Aims.Application
             services.AddScoped<IMediaService, MediaService>();
             services.Decorate<IMediaService, CachedMediaService>();
             services.AddScoped<ICartService, CartService>();
-
+            services.AddScoped<IShippingService, ShippingService>();
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             return services;
         }
