@@ -6,6 +6,7 @@ import { AppDispatch, RootState } from "@/store"
 import { createOrder } from "@/store/cartSlice"
 import { Alert } from "@/components/ui/alert"
 import { toast } from "react-toastify"
+import { useSession } from '@/hooks/useSession'
 
 interface CheckoutForm {
   fullName: string
@@ -24,13 +25,16 @@ const Checkout = () => {
   
   const { items, total, loading: cartLoading } = useSelector((state: RootState) => state.cart)
   const { user } = useSelector((state: RootState) => state.auth)
+  
+  // Ensure session is initialized
+  useSession()
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const [formData, setFormData] = useState<CheckoutForm>({
     fullName: user?.name || "",
-    email: user?.email || "",
+    email: user?.email || "", // Now editable if not logged in
     phone: "",
     address: "",
     district: "",
@@ -124,13 +128,14 @@ const Checkout = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Email
+                      Email *
                     </label>
                     <input
                       type="email"
-                      className="w-full p-3 border rounded-lg bg-gray-50"
+                      required
+                      className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       value={formData.email}
-                      readOnly
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     />
                   </div>
 

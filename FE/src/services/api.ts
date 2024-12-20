@@ -8,13 +8,19 @@ const api = axios.create({
   }
 })
 
-// Add token to requests
+// Add token or sessionId to requests
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token')
+    const sessionId = localStorage.getItem('sessionId')
+
+    // Nếu có token thì dùng token, không thì dùng sessionId
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
+    } else if (sessionId) {
+      config.headers['X-Session-Id'] = sessionId
     }
+
     return config
   },
   (error) => {
@@ -26,7 +32,7 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   response => response,
   error => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && localStorage.getItem('token')) {
       localStorage.removeItem('token')
       window.location.href = '/login'
     }
