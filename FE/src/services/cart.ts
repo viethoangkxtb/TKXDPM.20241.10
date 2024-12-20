@@ -29,7 +29,26 @@ export interface ShippingFeeResponse {
   errors?: ValidationErrors
   message?: string
 }
+// Thêm interface cho request
+export interface ShippingCalculationRequest {
+  province: string
+  district: string 
+  isRushShipping: boolean
+  items: Array<{
+    mediaId: string
+    quantity: number
+  }>
+}
 
+// Interface cho error response
+export interface ValidationErrors {
+  Name?: string[]
+  Village?: string[]
+  PhoneNumber?: string[]
+  Items?: Array<{
+    Quantity?: string[]
+  }>
+}
 export const cartService = {
   getCart: () => 
     api.get<ApiResponse<Cart>>('/cart'),
