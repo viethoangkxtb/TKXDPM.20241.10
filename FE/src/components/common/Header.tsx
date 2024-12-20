@@ -129,20 +129,11 @@ const Header = () => {
          </Link>
 
          {/* Desktop Navigation */}
-         <nav className="hidden lg:flex items-center space-x-8">
-           <Link to="/category/business" className="nav-link">
-             Kinh doanh
-           </Link>
-           <Link to="/category/literature" className="nav-link">
-             Văn học
-           </Link>
-           <Link to="/category/children" className="nav-link">
-             Sách thiếu nhi
-           </Link>
-           <Link to="/category/education" className="nav-link">
-             Giáo dục
-           </Link>
-         </nav>
+          <nav className="hidden lg:flex items-center space-x-8">
+            <Link to="/category/book" className="nav-link">Books</Link>
+            <Link to="/category/cd" className="nav-link">CDs</Link>
+            <Link to="/category/dvd" className="nav-link">DVDs</Link>
+          </nav>
 
          {/* Actions */}
          <div className="flex items-center space-x-4">

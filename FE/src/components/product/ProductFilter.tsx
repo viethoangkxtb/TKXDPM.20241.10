@@ -6,10 +6,9 @@ import { ChevronDownIcon } from "@heroicons/react/20/solid";
 
 const filters = {
   categories: [
-    { id: "business", name: "Kinh doanh" },
-    { id: "literature", name: "Văn học" },
-    { id: "children", name: "Thiếu nhi" },
-    { id: "education", name: "Giáo dục" },
+    { id: "book", name: "Books" },
+    { id: "cd", name: "CDs" },
+    { id: "dvd", name: "DVDs" },
   ],
   publishers: [
     { id: "thai-ha", name: "Thái Hà Books" },

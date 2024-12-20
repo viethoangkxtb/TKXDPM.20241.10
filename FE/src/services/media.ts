@@ -9,8 +9,6 @@ export interface SearchParams {
   searchTerm?: string
   author?: string
   publisher?: string
-  sortBy?: string
-  categoryId?: string  // Thêm categoryId vào interface
 }
 
 export const mediaService = {

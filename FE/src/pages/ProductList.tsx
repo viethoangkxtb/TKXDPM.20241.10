@@ -25,14 +25,10 @@ interface SortOption {
 
 // Constants
 const CATEGORIES: CategoryOption[] = [
-  { id: 'business', name: 'Kinh Doanh' },
-  { id: 'literature', name: 'Văn Học' },
-  { id: 'children', name: 'Thiếu Nhi' },
-  { id: 'education', name: 'Giáo Dục' },
-  { id: 'foreign-language', name: 'Sách Ngoại Ngữ' },
-  { id: 'psychology', name: 'Tâm Lý - Kỹ Năng Sống' }
+  { id: 'book', name: 'Books' },
+  { id: 'cd', name: 'CDs' },
+  { id: 'dvd', name: 'DVDs' }
 ]
-
 const SORT_OPTIONS: SortOption[] = [
   { value: 'newest', label: 'Mới nhất' },
   { value: 'price-asc', label: 'Giá tăng dần' },
@@ -222,11 +218,9 @@ const ProductList = () => {
           mediaType: 'Book',
           page: currentPage,
           pageSize: 12,
-          categoryId,
           searchTerm: searchParams.get('q') || undefined,
           author: searchParams.get('author') || undefined,
           publisher: searchParams.get('publisher') || undefined,
-          sortBy,
         })).unwrap()
 
         if (result) {

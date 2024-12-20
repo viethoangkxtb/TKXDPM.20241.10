@@ -7,7 +7,9 @@ export interface LoginRequest {
   password: string
 }
 
-export interface RegisterRequest extends LoginRequest {
+export interface RegisterRequest {
+  username: string
+  password: string
   confirmPassword: string
   email: string
   name: string
@@ -18,11 +20,7 @@ export const authService = {
     api.post<ApiResponse<AuthResponse>>('/auth/login', data),
   
   register: (data: RegisterRequest) =>
-    api.post<ApiResponse<AuthResponse>>('/auth/register', data, {
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    }),
+    api.post<ApiResponse<AuthResponse>>('/auth/register', data),
     
   verifyEmail: (token: string) =>
     api.get<ApiResponse<void>>(`/auth/verify-email?token=${token}`)

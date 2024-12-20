@@ -12,6 +12,24 @@ export interface CreateOrderRequest {
   selectedMediaIds: string[]
 }
 
+// Add new interfaces
+export interface ValidationErrors {
+  phoneNumber?: string[]
+  fullName?: string[]
+  address?: string[]
+  district?: string[]
+  city?: string[]
+}
+
+export interface ShippingFeeResponse {
+  success: boolean
+  data?: {
+    shippingFee: number
+  }
+  errors?: ValidationErrors
+  message?: string
+}
+
 export const cartService = {
   getCart: () => 
     api.get<ApiResponse<Cart>>('/cart'),
@@ -29,5 +47,12 @@ export const cartService = {
     api.delete<ApiResponse<void>>('/cart'),
 
   createOrder: (data: CreateOrderRequest) =>
-    api.post<ApiResponse<Order>>('/cart/create-order', data)
+    api.post<ApiResponse<Order>>('/cart/create-order', data),
+
+  // Add new method for shipping fee calculation
+  // src/services/cart.ts
+calculateShippingFee: (data: ShippingCalculationRequest) => 
+  api.post<ApiResponse<number>>('/PlaceOrder/calculate-shipping', data),
 }
+
+export default cartService

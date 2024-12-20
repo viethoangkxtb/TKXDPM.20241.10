@@ -1,5 +1,5 @@
 // src/pages/Checkout.tsx
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import { AppDispatch, RootState } from "@/store"
@@ -7,6 +7,7 @@ import { createOrder } from "@/store/cartSlice"
 import { Alert } from "@/components/ui/alert"
 import { toast } from "react-toastify"
 import { useSession } from '@/hooks/useSession'
+import { cartService } from '@/services/cart'
 
 interface CheckoutForm {
   fullName: string
@@ -19,6 +20,25 @@ interface CheckoutForm {
   paymentMethod: "cod" | "banking"
 }
 
+interface ValidationErrors {
+  Name?: string[]
+  Village?: string[]
+  PhoneNumber?: string[]
+  Items?: Array<{
+    Quantity?: string[]
+  }>
+}
+
+interface ShippingCalculationRequest {
+  province: string
+  district: string 
+  isRushShipping: boolean
+  items: Array<{
+    mediaId: string
+    quantity: number
+  }>
+}
+
 const Checkout = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch<AppDispatch>()
@@ -26,15 +46,20 @@ const Checkout = () => {
   const { items, total, loading: cartLoading } = useSelector((state: RootState) => state.cart)
   const { user } = useSelector((state: RootState) => state.auth)
   
-  // Ensure session is initialized
+  // Initialize session
   useSession()
 
+  // State management
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [shippingFee, setShippingFee] = useState(0)
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({})
+  const [calculating, setCalculating] = useState(false)
+  const [isRushShipping, setIsRushShipping] = useState(false)
 
   const [formData, setFormData] = useState<CheckoutForm>({
     fullName: user?.name || "",
-    email: user?.email || "", // Now editable if not logged in
+    email: user?.email || "",
     phone: "",
     address: "",
     district: "",
@@ -43,26 +68,100 @@ const Checkout = () => {
     paymentMethod: "cod"
   })
 
+  // Redirect if cart is empty
   useEffect(() => {
-    // Nếu không có items trong cart, redirect về cart
     if (!cartLoading && items.length === 0) {
       navigate("/cart")
     }
   }, [items, cartLoading, navigate])
 
+  // Calculate shipping fee
+  const calculateShippingFee = useCallback(async () => {
+    // Don't calculate if required fields are empty
+    if (!formData.district || !formData.city || items.length === 0) {
+      return;
+    }
+
+    setCalculating(true);
+    try {
+      const request: ShippingCalculationRequest = {
+        province: formData.city,
+        district: formData.district,
+        isRushShipping: isRushShipping,
+        items: items.map(item => ({
+          mediaId: item.mediaId,
+          quantity: item.quantity
+        }))
+      };
+
+      const response = await cartService.calculateShippingFee(request);
+
+      if (response.data.succeeded) {
+        setShippingFee(response.data.data || 0);
+        setValidationErrors({});
+      }
+    } catch (error: any) {
+      if (error.response?.data?.errors) {
+        setValidationErrors(error.response.data.errors);
+        toast.error('Vui lòng kiểm tra lại thông tin giao hàng');
+      } else {
+        console.error('Shipping calculation error:', error);
+        toast.error('Không thể tính phí vận chuyển. Vui lòng thử lại sau.');
+      }
+    } finally {
+      setCalculating(false);
+    }
+  }, [formData.district, formData.city, items, isRushShipping]);
+
+  // Effect to trigger shipping calculation with debounce
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      calculateShippingFee();
+    }, 500); // Debounce 500ms
+
+    return () => clearTimeout(timer);
+  }, [
+    formData.district, 
+    formData.city,
+    items,
+    isRushShipping,
+    calculateShippingFee
+  ]);
+
+  // Handle input changes
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value } = e.target
+    setFormData(prev => ({ ...prev, [name]: value }))
+  }
+
+  // Handle rush shipping toggle
+  const handleRushShippingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsRushShipping(e.target.checked);
+  };
+
+  // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-  
+
+    // Validate required fields
+    if (!formData.phone || !formData.address || !formData.district || !formData.city) {
+      setError("Vui lòng điền đầy đủ thông tin giao hàng")
+      return
+    }
+
+    // Check validation errors
+    if (Object.keys(validationErrors).length > 0) {
+      setError("Vui lòng kiểm tra lại thông tin giao hàng")
+      return
+    }
+
     try {
       setLoading(true)
       
-      // Validate form
-      if (!formData.phone || !formData.address || !formData.district || !formData.city) {
-        throw new Error("Vui lòng điền đầy đủ thông tin giao hàng")
-      }
-  
-      // Format data for API
+      // Prepare order data
       const orderData = {
         deliveryInfo: {
           phoneNumber: formData.phone,
@@ -71,34 +170,36 @@ const Checkout = () => {
           district: formData.district,
           province: formData.city,
         },
-        selectedMediaIds: items.map(item => item.mediaId)
+        selectedMediaIds: items.map(item => item.mediaId),
+        note: formData.note,
+        paymentMethod: formData.paymentMethod,
+        isRushShipping: isRushShipping
       }
-  
-      // Create order
+
       await dispatch(createOrder(orderData)).unwrap()
       
-      // Thanh toán COD - chuyển đến trang kết quả trực tiếp
+      // Handle different payment methods
       if (formData.paymentMethod === 'cod') {
         navigate('/payment-result?status=success')
-      } 
-      // Thanh toán banking - tạm thời cũng chuyển đến success 
-      // (Sau này sẽ tích hợp cổng thanh toán)
-      else {
-        navigate('/payment-result?status=success') 
+      } else {
+        // For banking, redirect to payment gateway
+        navigate('/payment-result?status=success')
       }
-  
+
     } catch (err: any) {
-      setError(err.message || "Có lỗi xảy ra khi đặt hàng")
-      toast.error(err.message || "Có lỗi xảy ra khi đặt hàng")
+      const errorMessage = err.message || "Có lỗi xảy ra khi đặt hàng"
+      setError(errorMessage)
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
   }
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Form thông tin */}
+          {/* Form Section */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-2xl font-bold mb-6">Thông tin đặt hàng</h2>
@@ -111,109 +212,137 @@ const Checkout = () => {
 
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Full Name */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Họ và tên *
                     </label>
                     <input
                       type="text"
+                      name="fullName"
                       required
-                      className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
+                        ${validationErrors.Name ? 'border-red-500' : ''}`}
                       value={formData.fullName}
-                      onChange={(e) =>
-                        setFormData({ ...formData, fullName: e.target.value })
-                      }
+                      onChange={handleInputChange}
                     />
+                    {validationErrors.Name?.map((error, index) => (
+                      <p key={index} className="mt-1 text-sm text-red-600">{error}</p>
+                    ))}
                   </div>
 
+                  {/* Email */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Email *
                     </label>
                     <input
                       type="email"
+                      name="email"
                       required
                       className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      onChange={handleInputChange}
                     />
                   </div>
 
+                  {/* Phone */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Số điện thoại *
                     </label>
                     <input
                       type="tel"
+                      name="phone"
                       required
-                      className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                        ${validationErrors.PhoneNumber ? 'border-red-500' : ''}`}
                       value={formData.phone}
-                      onChange={(e) =>
-                        setFormData({ ...formData, phone: e.target.value })
-                      }
+                      onChange={handleInputChange}
                     />
+                    {validationErrors.PhoneNumber?.map((error, index) => (
+                      <p key={index} className="mt-1 text-sm text-red-600">{error}</p>
+                    ))}
                   </div>
 
+                  {/* Address */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Địa chỉ *
                     </label>
                     <input
                       type="text"
+                      name="address"
                       required
-                      className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                        ${validationErrors.Village ? 'border-red-500' : ''}`}
                       value={formData.address}
-                      onChange={(e) =>
-                        setFormData({ ...formData, address: e.target.value })
-                      }
+                      onChange={handleInputChange}
                     />
+                    {validationErrors.Village?.map((error, index) => (
+                      <p key={index} className="mt-1 text-sm text-red-600">{error}</p>
+                    ))}
                   </div>
 
+                  {/* District */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Quận/Huyện *
                     </label>
                     <input
                       type="text"
+                      name="district"
                       required
                       className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       value={formData.district}
-                      onChange={(e) =>
-                        setFormData({ ...formData, district: e.target.value })
-                      }
+                      onChange={handleInputChange}
                     />
                   </div>
 
+                  {/* City */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Tỉnh/Thành phố *
                     </label>
                     <input
                       type="text"
+                      name="city"
                       required
                       className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       value={formData.city}
-                      onChange={(e) =>
-                        setFormData({ ...formData, city: e.target.value })
-                      }
+                      onChange={handleInputChange}
                     />
                   </div>
                 </div>
 
+                {/* Shipping Options */}
+                <div>
+                  <label className="flex items-center space-x-3">
+                    <input
+                      type="checkbox"
+                      checked={isRushShipping}
+                      onChange={handleRushShippingChange}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    />
+                    <span className="text-gray-700">Giao hàng nhanh</span>
+                  </label>
+                </div>
+
+                {/* Note */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Ghi chú
                   </label>
                   <textarea
-                    className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    name="note"
                     rows={3}
+                    className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     value={formData.note}
-                    onChange={(e) =>
-                      setFormData({ ...formData, note: e.target.value })
-                    }
+                    onChange={handleInputChange}
                   />
                 </div>
 
+                {/* Payment Method */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Phương thức thanh toán *
@@ -225,17 +354,14 @@ const Checkout = () => {
                         name="paymentMethod"
                         value="cod"
                         checked={formData.paymentMethod === "cod"}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            paymentMethod: e.target.value as "cod" | "banking",
-                          })
-                        }
+                        onChange={handleInputChange}
                         className="w-4 h-4 text-blue-600"
                       />
                       <div>
                         <div className="font-medium">Thanh toán khi nhận hàng (COD)</div>
-                        <div className="text-sm text-gray-500">Thanh toán bằng tiền mặt khi nhận hàng</div>
+                        <div className="text-sm text-gray-500">
+                          Thanh toán bằng tiền mặt khi nhận hàng
+                        </div>
                       </div>
                     </label>
 
@@ -245,25 +371,23 @@ const Checkout = () => {
                         name="paymentMethod"
                         value="banking"
                         checked={formData.paymentMethod === "banking"}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            paymentMethod: e.target.value as "cod" | "banking",
-                          })
-                        }
+                        onChange={handleInputChange}
                         className="w-4 h-4 text-blue-600"
                       />
                       <div>
                         <div className="font-medium">Chuyển khoản ngân hàng</div>
-                        <div className="text-sm text-gray-500">Thanh toán qua internet banking</div>
+                        <div className="text-sm text-gray-500">
+                          Thanh toán qua internet banking
+                        </div>
                       </div>
                     </label>
                   </div>
                 </div>
 
+                {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || calculating || Object.keys(validationErrors).length > 0}
                   className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
                 >
                   {loading ? "Đang xử lý..." : "Đặt hàng"}
@@ -272,11 +396,12 @@ const Checkout = () => {
             </div>
           </div>
 
-          {/* Thông tin đơn hàng */}
-          <div className="lg:col-span-1">
+          {/* Order Summary */}
+           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-sm p-6 sticky top-4">
               <h3 className="text-lg font-bold mb-4">Đơn hàng của bạn</h3>
               
+              {/* Order Items */}
               <div className="space-y-4 mb-6">
                 {items.map((item) => (
                   <div key={item.mediaId} className="flex justify-between">
@@ -295,6 +420,7 @@ const Checkout = () => {
                 ))}
               </div>
 
+              {/* Price Summary */}
               <div className="border-t pt-4">
                 <div className="flex justify-between mb-2">
                   <span className="text-gray-600">Tạm tính</span>
@@ -302,15 +428,40 @@ const Checkout = () => {
                 </div>
                 <div className="flex justify-between mb-4">
                   <span className="text-gray-600">Phí vận chuyển</span>
-                  <span>{total >= 249000 ? 'Miễn phí' : '30.000₫'}</span>
+                  {calculating ? (
+                    <span className="text-sm text-gray-500">Đang tính...</span>
+                  ) : (
+                    <span>{shippingFee.toLocaleString()}₫</span>
+                  )}
                 </div>
                 <div className="flex justify-between font-bold text-lg">
                   <span>Tổng cộng</span>
                   <span className="text-red-600">
-                    {(total >= 249000 ? total : total + 30000).toLocaleString()}₫
+                    {(total + shippingFee).toLocaleString()}₫
                   </span>
                 </div>
+                <p className="text-xs text-gray-500 mt-2 text-right">
+                  (Đã bao gồm VAT)
+                </p>
               </div>
+
+              {/* Free Shipping Notice */}
+              {total < 249000 && (
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                  <p className="text-sm text-blue-600">
+                    Mua thêm {(249000 - total).toLocaleString()}₫ để được miễn phí vận chuyển
+                  </p>
+                </div>
+              )}
+
+              {/* Validation Status */}
+              {Object.keys(validationErrors).length > 0 && (
+                <div className="mt-4 p-3 bg-red-50 rounded-lg">
+                  <p className="text-sm text-red-600">
+                    Vui lòng điền đầy đủ và chính xác thông tin giao hàng
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
