@@ -15,6 +15,7 @@ import { toast } from 'react-toastify'
 interface CategoryOption {
   id: string
   name: string
+  mediaType: string
   icon?: string
 }
 
@@ -25,12 +26,9 @@ interface SortOption {
 
 // Constants
 const CATEGORIES: CategoryOption[] = [
-  { id: 'business', name: 'Kinh Doanh' },
-  { id: 'literature', name: 'Văn Học' },
-  { id: 'children', name: 'Thiếu Nhi' },
-  { id: 'education', name: 'Giáo Dục' },
-  { id: 'foreign-language', name: 'Sách Ngoại Ngữ' },
-  { id: 'psychology', name: 'Tâm Lý - Kỹ Năng Sống' }
+  { id: 'book', name: 'Sách', mediaType: 'Book' },
+  { id: 'cd', name: 'CD', mediaType: 'CD' },
+  { id: 'dvd', name: 'DVD', mediaType: 'DVD' }
 ]
 
 const SORT_OPTIONS: SortOption[] = [
@@ -40,6 +38,12 @@ const SORT_OPTIONS: SortOption[] = [
   { value: 'bestseller', label: 'Bán chạy nhất' },
   { value: 'discount', label: 'Giảm giá nhiều' }
 ]
+
+// Helper function to get mediaType from categoryId
+const getCategoryMediaType = (categoryId: string | undefined) => {
+  const category = CATEGORIES.find(cat => cat.id === categoryId)
+  return category?.mediaType || 'Book' // Default to Book if not found
+}
 
 // Loading Skeleton
 const ProductSkeleton = () => (
@@ -219,14 +223,12 @@ const ProductList = () => {
       setError(null)
       try {
         const result = await dispatch(searchMedia({
-          mediaType: 'Book',
+          mediaType: getCategoryMediaType(categoryId),
           page: currentPage,
           pageSize: 12,
-          categoryId,
           searchTerm: searchParams.get('q') || undefined,
           author: searchParams.get('author') || undefined,
           publisher: searchParams.get('publisher') || undefined,
-          sortBy,
         })).unwrap()
 
         if (result) {
@@ -254,6 +256,10 @@ const ProductList = () => {
     }
   }
 
+  // Get current category
+  const currentCategory = CATEGORIES.find(cat => cat.id === categoryId) 
+    || { id: 'all', name: 'Tất cả sản phẩm', mediaType: 'Book' }
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Breadcrumb */}
@@ -263,7 +269,7 @@ const ProductList = () => {
             <a href="/" className="hover:text-blue-600">Trang chủ</a>
             <ChevronRight className="w-4 h-4" />
             <span className="text-gray-900">
-              {CATEGORIES.find(cat => cat.id === categoryId)?.name || 'Tất cả sách'}
+              {currentCategory.name}
             </span>
           </div>
         </div>
@@ -297,7 +303,7 @@ const ProductList = () => {
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
               <h1 className="text-2xl font-bold">
-                {CATEGORIES.find(cat => cat.id === categoryId)?.name || 'Tất cả sách'}
+                {currentCategory.name}
               </h1>
               <div className="flex items-center gap-4">
                 <select 

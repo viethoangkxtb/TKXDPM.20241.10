@@ -6,12 +6,15 @@ import { AppDispatch, RootState } from "@/store"
 import { fetchCart, updateCartItem, removeFromCart } from "@/store/cartSlice"
 import { Trash2, ShoppingBag, ChevronLeft } from "lucide-react"
 import { toast } from "react-toastify"
-
+import { useSession } from '@/hooks/useSession'
 const Cart = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch<AppDispatch>()
   const { items, total, loading, error } = useSelector((state: RootState) => state.cart)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  
+  // Ensure session is initialized
+  useSession()
 
   useEffect(() => {
     dispatch(fetchCart())

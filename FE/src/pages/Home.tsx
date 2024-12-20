@@ -305,10 +305,9 @@ const Home = () => {
           <h2 className="text-3xl font-bold mb-8">Danh mục sách</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { name: 'Sách Kinh Doanh', image: '/api/placeholder/600/400', slug: 'business' },
-              { name: 'Sách Văn Học', image: '/api/placeholder/600/400', slug: 'literature' },
-              { name: 'Sách Thiếu Nhi', image: '/api/placeholder/600/400', slug: 'children' },
-              { name: 'Sách Giáo Dục', image: '/api/placeholder/600/400', slug: 'education' },
+              { name: 'Books', image: '/api/placeholder/600/400', slug: 'book' },
+              { name: 'CDs', image: '/api/placeholder/600/400', slug: 'cd' },
+              { name: 'DVDs', image: '/api/placeholder/600/400', slug: 'dvd' },
             ].map((category) => (
               <button
                 key={category.slug}

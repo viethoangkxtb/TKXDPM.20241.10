@@ -1,6 +1,6 @@
 // src/store/cartSlice.ts
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { cartService, AddToCartRequest, CreateOrderRequest } from '@/services/cart'
+import { cartService, PlaceOrderRequest } from '@/services/cart'
 import { Cart, Order } from '@/types/api'
 
 interface CartState {
@@ -33,7 +33,7 @@ export const fetchCart = createAsyncThunk(
 
 export const addToCart = createAsyncThunk(
   'cart/addItem',
-  async (data: AddToCartRequest, { rejectWithValue }) => {
+  async (data: { mediaId: string; quantity: number }, { rejectWithValue }) => {
     try {
       const response = await cartService.addToCart(data)
       return response.data.data
@@ -79,14 +79,14 @@ export const clearCart = createAsyncThunk(
   }
 )
 
-export const createOrder = createAsyncThunk(
-  'cart/createOrder',
-  async (data: CreateOrderRequest, { rejectWithValue }) => {
+export const placeOrder = createAsyncThunk(
+  'cart/placeOrder',
+  async ({ orderData, isRushDelivery }: { orderData: PlaceOrderRequest; isRushDelivery: boolean }, { rejectWithValue }) => {
     try {
-      const response = await cartService.createOrder(data)
+      const response = await cartService.placeOrder(orderData, isRushDelivery)
       return response.data.data
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create order')
+      return rejectWithValue(error.response?.data?.message || 'Failed to place order')
     }
   }
 )
@@ -179,12 +179,12 @@ const cartSlice = createSlice({
         state.loading = false
         state.error = action.payload as string
       })
-      // Create Order
-      .addCase(createOrder.pending, (state) => {
+      // Place Order
+      .addCase(placeOrder.pending, (state) => {
         state.loading = true
         state.error = null
       })
-      .addCase(createOrder.fulfilled, (state, action) => {
+      .addCase(placeOrder.fulfilled, (state, action) => {
         state.loading = false
         if (action.payload) {
           state.currentOrder = action.payload
@@ -193,7 +193,7 @@ const cartSlice = createSlice({
           state.total = 0
         }
       })
-      .addCase(createOrder.rejected, (state, action) => {
+      .addCase(placeOrder.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string
       })
