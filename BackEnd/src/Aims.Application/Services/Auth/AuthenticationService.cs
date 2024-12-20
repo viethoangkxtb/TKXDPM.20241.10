@@ -18,7 +18,6 @@ namespace Aims.Application.Services.Auth
     public class AuthenticationService : IAuthenticationService
     {
         private readonly IEmailService _emailService;
-        private readonly AppSettings _appSettings;
         private readonly IJwtBuilder _jwtBuilder;
         private readonly IEncryptor _encryptor;
         private readonly IApplicationDbContext _context;
@@ -28,7 +27,6 @@ namespace Aims.Application.Services.Auth
 
         public AuthenticationService(
             IEmailService emailService,
-            IOptions<AppSettings> appSettings,
             IJwtBuilder jwtBuilder,
             IEncryptor encryptor,
             IApplicationDbContext context,
@@ -38,7 +36,6 @@ namespace Aims.Application.Services.Auth
             )
         {
             _emailService = emailService;
-            _appSettings = appSettings.Value;
             _jwtBuilder = jwtBuilder;
             _encryptor = encryptor;
             _context = context;
@@ -92,7 +89,7 @@ namespace Aims.Application.Services.Auth
             await _context.SaveChangesAsync(CancellationToken.None);
 
             var token = _jwtBuilder.GetToken(user.Id, user.Role);
-            var verificationLink = $"{_appSettings.AppUrl}/api/v1/auth/verify-email?token={token}";
+            var verificationLink = $"http://aims.maiminhhoang.id.vn/api/v1/auth/verify-email?token={token}";
             await _emailService.SendTemplatedEmailAsync(
                 request.Email!,
                 "VerifyEmail",

@@ -117,28 +117,7 @@ namespace Aims.Api.Controllers
             }
         }
 
-        [HttpGet("shipping-province-fees")]
-        public async Task<IActionResult> GetProvinceFees()
-        {
-            try
-            {
-                var fees = await _shippingService.GetProvinceFees();
-                return Ok(new ApiResponse<Dictionary<string, decimal>>
-                {
-                    Succeeded = true,
-                    Data = fees
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting province fees");
-                return StatusCode(500, new ApiResponse<Dictionary<string, decimal>>
-                {
-                    Succeeded = false,
-                    Message = "An error occurred while retrieving province fees"
-                });
-            }
-        }
+       
 
         [HttpPost("standard")]
         public async Task<IActionResult> PlaceStandardOrder([FromBody] PlaceOrderRequest request)
