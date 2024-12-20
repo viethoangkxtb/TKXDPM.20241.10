@@ -339,29 +339,24 @@ const Header = () => {
        <div className="lg:hidden">
          <div className="px-2 pt-2 pb-3 space-y-1">
            <Link
-             to="/category/business"
+             to="/category/book"
              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
            >
-             Kinh doanh
+             Books
            </Link>
            <Link
-             to="/category/literature" 
+             to="/category/cd" 
              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
            >
-             Văn học
+             CDs
            </Link>
            <Link
-             to="/category/children"
+             to="/category/dvd"
              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"  
            >
-             Sách thiếu nhi
+             DVDs
            </Link>
-           <Link
-             to="/category/education"
-             className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-50"
-           >
-             Giáo dục
-           </Link>
+           
 
            {!user && (
              <>
