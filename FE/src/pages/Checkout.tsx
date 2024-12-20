@@ -171,22 +171,22 @@ const handlePayment = async () => {
       setLoading(true)
       
       // Prepare order data according to API structure
-      // Prepare order data according to API structure
-const orderData = {
-  deliveryInfo: {
-    village: formData.address,       // Lowercase keys
-    district: formData.district,
-    province: formData.city,
-    phoneNumber: formData.phone,     // camelCase
-    username: formData.fullName,
-    note: formData.note,
-    paymentMethod: formData.paymentMethod
-  },
-  items: items.map(item => ({
-    mediaId: item.mediaId,
-    quantity: item.quantity
-  }))
-}
+      const orderData = {
+        deliveryInfo: {
+          village: formData.address,
+          district: formData.district,
+          province: formData.city,
+          phoneNumber: formData.phone,
+          username: formData.fullName,
+          note: formData.note,
+          paymentMethod: formData.paymentMethod
+        },
+        items: items.map(item => ({
+          mediaId: item.mediaId,
+          quantity: item.quantity
+        }))
+      }
+    
       // Place order using Redux action
       const resultAction = await dispatch(
         placeOrder({
@@ -194,33 +194,40 @@ const orderData = {
           isRushDelivery: isRushShipping
         })
       ).unwrap()
-
+    
       // Handle different payment methods
-if (formData.paymentMethod === 'cod') {
-  navigate('/orders');
-} else if (resultAction?.id) {
-  // For online payment, proceed directly to payment
-  try {
-    const response = await paymentService.createPaymentUrl(resultAction.id);
-    const paymentUrl = response.data?.data;
-    if (paymentUrl) {
-      window.location.href = paymentUrl;
-    } else {
-      throw new Error('Invalid payment URL');
-    }
-  } catch (error) {
-    console.error('Payment error:', error);
-    toast.error('Có lỗi xảy ra khi tạo liên kết thanh toán');
-    // Still store orderId in case user wants to try payment again
-    setCreatedOrderId(resultAction.id);
-    setShowPaymentButton(true);
-  }
-}
-
+      if (formData.paymentMethod === 'cod') {
+        navigate('/orders');
+      } else if (resultAction?.id) {
+        // For online payment, proceed directly to payment
+        try {
+          const response = await paymentService.createPaymentUrl(resultAction.id);
+          const paymentUrl = response.data?.data;
+          if (paymentUrl) {
+            window.location.href = paymentUrl;
+          } else {
+            throw new Error('Invalid payment URL');
+          }
+        } catch (error) {
+          console.error('Payment error:', error);
+          toast.error('Có lỗi xảy ra khi tạo liên kết thanh toán');
+          setCreatedOrderId(resultAction.id);
+          setShowPaymentButton(true);
+        }
+      }
+    
     } catch (err: any) {
-      const errorMessage = err.message || "Có lỗi xảy ra khi đặt hàng"
-      setError(errorMessage)
-      toast.error(errorMessage)
+      // Check specific error message for rush shipping
+      if (err.message === "Rush shipping is not available for the selected items") {
+        setError("Xin lỗi, đơn hàng của bạn không hỗ trợ giao hàng nhanh")
+        toast.error("Đơn hàng không hỗ trợ giao hàng nhanh")
+        // Reset rush shipping option
+        setIsRushShipping(false)
+      } else {
+        const errorMessage = err.message || "Có lỗi xảy ra khi đặt hàng"
+        setError(errorMessage)
+        toast.error(errorMessage)
+      }
     } finally {
       setLoading(false)
     }
