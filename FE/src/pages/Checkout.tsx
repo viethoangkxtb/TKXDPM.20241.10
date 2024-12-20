@@ -3,11 +3,12 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import { AppDispatch, RootState } from "@/store"
-import { createOrder } from "@/store/cartSlice"
+import { placeOrder } from "@/store/cartSlice"
 import { Alert } from "@/components/ui/alert"
 import { toast } from "react-toastify"
 import { useSession } from '@/hooks/useSession'
 import { cartService } from '@/services/cart'
+import { paymentService } from '@/services/payment'
 
 interface CheckoutForm {
   fullName: string
@@ -21,22 +22,11 @@ interface CheckoutForm {
 }
 
 interface ValidationErrors {
-  Name?: string[]
-  Village?: string[]
   PhoneNumber?: string[]
-  Items?: Array<{
-    Quantity?: string[]
-  }>
-}
-
-interface ShippingCalculationRequest {
-  province: string
-  district: string 
-  isRushShipping: boolean
-  items: Array<{
-    mediaId: string
-    quantity: number
-  }>
+  Username?: string[]
+  Village?: string[]
+  Province?: string[]
+  District?: string[]
 }
 
 const Checkout = () => {
@@ -46,9 +36,6 @@ const Checkout = () => {
   const { items, total, loading: cartLoading } = useSelector((state: RootState) => state.cart)
   const { user } = useSelector((state: RootState) => state.auth)
   
-  // Initialize session
-  useSession()
-
   // State management
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -56,6 +43,8 @@ const Checkout = () => {
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({})
   const [calculating, setCalculating] = useState(false)
   const [isRushShipping, setIsRushShipping] = useState(false)
+  const [createdOrderId, setCreatedOrderId] = useState<string | null>(null)
+  const [showPaymentButton, setShowPaymentButton] = useState(false)
 
   const [formData, setFormData] = useState<CheckoutForm>({
     fullName: user?.name || "",
@@ -68,6 +57,9 @@ const Checkout = () => {
     paymentMethod: "cod"
   })
 
+  // Initialize session
+  useSession()
+
   // Redirect if cart is empty
   useEffect(() => {
     if (!cartLoading && items.length === 0) {
@@ -75,72 +67,56 @@ const Checkout = () => {
     }
   }, [items, cartLoading, navigate])
 
-  // Trong hàm calculateShippingFee
-const calculateShippingFee = useCallback(async () => {
-  if (!formData.fullName || !formData.phone || !formData.address || !formData.district || !formData.city) {
-    setValidationErrors({
-      Name: ["Name is required"],
-      PhoneNumber: ["Phone number is required"], 
-      Village: ["Village is required"]
-    });
-    return;
-  }
-
-  setCalculating(true);
-  try {
-    const request = {
-      Name: formData.fullName,
-      PhoneNumber: formData.phone,
-      Village: formData.address,
-      province: formData.city,
-      district: formData.district,
-      isRushShipping: isRushShipping,
-      items: items.map(item => ({
-        mediaId: item.mediaId,
-        quantity: item.quantity
-      }))
-    };
-
-    const response = await cartService.calculateShippingFee(request);
-
-    // Kiểm tra response và data trước khi sử dụng
-    if (response?.data?.succeeded && response?.data?.data) {
-      const shippingData = response.data.data;
-      setShippingFee(shippingData.shippingFee);
-      // Có thể lưu thêm các thông tin khác
-      // setSubTotal(shippingData.subTotal);
-      // setTotal(shippingData.total);
-      setValidationErrors({});
-    } else {
-      toast.error('Không thể tính phí vận chuyển');
+  // Calculate shipping fee
+  const calculateShippingFee = useCallback(async () => {
+    if (!formData.fullName || !formData.phone || !formData.address || !formData.district || !formData.city) {
+      return;
     }
 
-  } catch (error: any) {
-    if (error.response?.data?.errors) {
-      setValidationErrors(error.response.data.errors);
-    } else {
-      toast.error('Không thể tính phí vận chuyển. Vui lòng thử lại sau.');
+    setCalculating(true);
+    try {
+      const request = {
+        village: formData.address,
+        province: formData.city,
+        district: formData.district,
+        name: formData.fullName,
+        phoneNumber: formData.phone,
+        isRushShipping,
+        items: items.map(item => ({
+          mediaId: item.mediaId,
+          quantity: item.quantity
+        }))
+      };
+
+      const response = await cartService.calculateShippingFee(request);
+
+      if (response?.data?.succeeded && response?.data?.data) {
+        const shippingData = response.data.data;
+        setShippingFee(shippingData.shippingFee);
+        setValidationErrors({});
+      } else {
+        toast.error('Không thể tính phí vận chuyển');
+      }
+
+    } catch (error: any) {
+      if (error.response?.data?.errors) {
+        setValidationErrors(error.response.data.errors);
+      } else {
+        toast.error('Không thể tính phí vận chuyển. Vui lòng thử lại sau.');
+      }
+    } finally {
+      setCalculating(false);
     }
-    console.error('Shipping calculation error:', error);
-  } finally {
-    setCalculating(false);
-  }
-}, [formData, items, isRushShipping]);
-  
+  }, [formData, items, isRushShipping]);
+
   // Effect to trigger shipping calculation with debounce
   useEffect(() => {
     const timer = setTimeout(() => {
       calculateShippingFee();
-    }, 500); // Debounce 500ms
+    }, 500);
 
     return () => clearTimeout(timer);
-  }, [
-    formData.district, 
-    formData.city,
-    items,
-    isRushShipping,
-    calculateShippingFee
-  ]);
+  }, [calculateShippingFee]);
 
   // Handle input changes
   const handleInputChange = (
@@ -155,6 +131,25 @@ const calculateShippingFee = useCallback(async () => {
     setIsRushShipping(e.target.checked);
   };
 
+  // Handle payment after order creation
+  // Handle payment after order creation
+const handlePayment = async () => {
+  if (!createdOrderId) return;
+  
+  try {
+    const response = await paymentService.createPaymentUrl(createdOrderId);
+    const paymentUrl = response.data?.data;
+    
+    if (paymentUrl) {
+      window.location.href = paymentUrl;
+    } else {
+      throw new Error('Invalid payment URL');
+    }
+  } catch (error) {
+    console.error('Payment error:', error);
+    toast.error('Có lỗi xảy ra khi tạo liên kết thanh toán');
+  }
+};
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -175,30 +170,52 @@ const calculateShippingFee = useCallback(async () => {
     try {
       setLoading(true)
       
-      // Prepare order data
-      const orderData = {
-        deliveryInfo: {
-          phoneNumber: formData.phone,
-          username: formData.fullName,
-          village: formData.address,
-          district: formData.district,
-          province: formData.city,
-        },
-        selectedMediaIds: items.map(item => item.mediaId),
-        note: formData.note,
-        paymentMethod: formData.paymentMethod,
-        isRushShipping: isRushShipping
-      }
+      // Prepare order data according to API structure
+      // Prepare order data according to API structure
+const orderData = {
+  deliveryInfo: {
+    village: formData.address,       // Lowercase keys
+    district: formData.district,
+    province: formData.city,
+    phoneNumber: formData.phone,     // camelCase
+    username: formData.fullName,
+    note: formData.note,
+    paymentMethod: formData.paymentMethod
+  },
+  items: items.map(item => ({
+    mediaId: item.mediaId,
+    quantity: item.quantity
+  }))
+}
+      // Place order using Redux action
+      const resultAction = await dispatch(
+        placeOrder({
+          orderData,
+          isRushDelivery: isRushShipping
+        })
+      ).unwrap()
 
-      await dispatch(createOrder(orderData)).unwrap()
-      
       // Handle different payment methods
-      if (formData.paymentMethod === 'cod') {
-        navigate('/payment-result?status=success')
-      } else {
-        // For banking, redirect to payment gateway
-        navigate('/payment-result?status=success')
-      }
+if (formData.paymentMethod === 'cod') {
+  navigate('/orders');
+} else if (resultAction?.id) {
+  // For online payment, proceed directly to payment
+  try {
+    const response = await paymentService.createPaymentUrl(resultAction.id);
+    const paymentUrl = response.data?.data;
+    if (paymentUrl) {
+      window.location.href = paymentUrl;
+    } else {
+      throw new Error('Invalid payment URL');
+    }
+  } catch (error) {
+    console.error('Payment error:', error);
+    toast.error('Có lỗi xảy ra khi tạo liên kết thanh toán');
+    // Still store orderId in case user wants to try payment again
+    setCreatedOrderId(resultAction.id);
+    setShowPaymentButton(true);
+  }
+}
 
     } catch (err: any) {
       const errorMessage = err.message || "Có lỗi xảy ra khi đặt hàng"
@@ -236,11 +253,11 @@ const calculateShippingFee = useCallback(async () => {
                       name="fullName"
                       required
                       className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
-                        ${validationErrors.Name ? 'border-red-500' : ''}`}
+                        ${validationErrors.Username ? 'border-red-500' : ''}`}
                       value={formData.fullName}
                       onChange={handleInputChange}
                     />
-                    {validationErrors.Name?.map((error, index) => (
+                    {validationErrors.Username?.map((error, index) => (
                       <p key={index} className="mt-1 text-sm text-red-600">{error}</p>
                     ))}
                   </div>
@@ -307,10 +324,14 @@ const calculateShippingFee = useCallback(async () => {
                       type="text"
                       name="district"
                       required
-                      className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                        ${validationErrors.District ? 'border-red-500' : ''}`}
                       value={formData.district}
                       onChange={handleInputChange}
                     />
+                    {validationErrors.District?.map((error, index) => (
+                      <p key={index} className="mt-1 text-sm text-red-600">{error}</p>
+                    ))}
                   </div>
 
                   {/* City */}
@@ -322,10 +343,14 @@ const calculateShippingFee = useCallback(async () => {
                       type="text"
                       name="city"
                       required
-                      className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                        ${validationErrors.Province ? 'border-red-500' : ''}`}
                       value={formData.city}
                       onChange={handleInputChange}
                     />
+                    {validationErrors.Province?.map((error, index) => (
+                      <p key={index} className="mt-1 text-sm text-red-600">{error}</p>
+                    ))}
                   </div>
                 </div>
 
@@ -381,8 +406,7 @@ const calculateShippingFee = useCallback(async () => {
 
                     <label className="flex items-center gap-3 p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
                       <input
-                        type="radio"
-                        name="paymentMethod"
+                        type="radio" name="paymentMethod"
                         value="banking"
                         checked={formData.paymentMethod === "banking"}
                         onChange={handleInputChange}
@@ -399,19 +423,32 @@ const calculateShippingFee = useCallback(async () => {
                 </div>
 
                 {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={loading || calculating || Object.keys(validationErrors).length > 0}
-                  className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {loading ? "Đang xử lý..." : "Đặt hàng"}
-                </button>
+                {!showPaymentButton && (
+                  <button
+                    type="submit"
+                    disabled={loading || calculating || Object.keys(validationErrors).length > 0}
+                    className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {loading ? "Đang xử lý..." : "Đặt hàng"}
+                  </button>
+                )}
+
+                {/* Payment Button */}
+                {showPaymentButton && (
+                  <button
+                    type="button"
+                    onClick={handlePayment}
+                    className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700"
+                  >
+                    Thanh toán ngay
+                  </button>
+                )}
               </form>
             </div>
           </div>
 
           {/* Order Summary */}
-           <div className="lg:col-span-1">
+          <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-sm p-6 sticky top-4">
               <h3 className="text-lg font-bold mb-4">Đơn hàng của bạn</h3>
               

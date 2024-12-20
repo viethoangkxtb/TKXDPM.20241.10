@@ -1,24 +1,34 @@
 // src/services/cart.ts
 import api from './api'
-import { ApiResponse, Cart, Order, DeliveryInfo } from '@/types/api'
+import { ApiResponse, Cart, Order } from '@/types/api'
 
 export interface AddToCartRequest {
   mediaId: string
   quantity: number
 }
 
-export interface CreateOrderRequest {
-  deliveryInfo: DeliveryInfo
-  selectedMediaIds: string[]
+export interface PlaceOrderRequest {
+  deliveryInfo: {
+    village: string  
+    district: string
+    province: string
+    phoneNumber: string
+    username: string
+    note?: string
+    paymentMethod: string
+  }
+  items: Array<{
+    mediaId: string
+    quantity: number
+  }>
 }
-
 // Add new interfaces
 export interface ValidationErrors {
-  phoneNumber?: string[]
-  fullName?: string[]
-  address?: string[]
-  district?: string[]
-  city?: string[]
+  PhoneNumber?: string[]
+  Username?: string[]
+  Village?: string[]
+  Province?: string[]
+  District?: string[]
 }
 
 export interface ShippingFeeResponse {
@@ -28,14 +38,13 @@ export interface ShippingFeeResponse {
   subTotal: number
   total: number
 }
-// Thêm interface cho request
-export // Interface cho request (đã được sử dụng)
-interface ShippingCalculationRequest {
-  Name: string
-  PhoneNumber: string
-  Village: string
+
+export interface ShippingFeeRequest {
+  village: string
   province: string
   district: string
+  name: string
+  phoneNumber: string
   isRushShipping: boolean
   items: Array<{
     mediaId: string
@@ -43,15 +52,6 @@ interface ShippingCalculationRequest {
   }>
 }
 
-// Interface cho error response
-export interface ValidationErrors {
-  Name?: string[]
-  Village?: string[]
-  PhoneNumber?: string[]
-  Items?: Array<{
-    Quantity?: string[]
-  }>
-}
 export const cartService = {
   getCart: () => 
     api.get<ApiResponse<Cart>>('/cart'),
@@ -68,23 +68,15 @@ export const cartService = {
   clearCart: () =>
     api.delete<ApiResponse<void>>('/cart'),
 
-  createOrder: (data: CreateOrderRequest) =>
-    api.post<ApiResponse<Order>>('/cart/create-order', data),
+  // Update with new endpoints
+  placeOrder: (data: PlaceOrderRequest, isRushDelivery: boolean) =>
+    api.post<ApiResponse<Order>>(
+      isRushDelivery ? '/PlaceOrder/rush' : '/PlaceOrder/standard',
+      data
+    ),
 
-  // src/services/cart.ts
-// Trong cartService:
-calculateShippingFee: (data: {
-  Name: string
-  PhoneNumber: string
-  Village: string
-  province: string
-  district: string
-  isRushShipping: boolean
-  items: Array<{
-    mediaId: string
-    quantity: number
-  }>
-}) => api.post<ApiResponse<ShippingFeeResponse>>('/PlaceOrder/calculate-shipping', data),
+  calculateShippingFee: (data: ShippingFeeRequest) => 
+    api.post<ApiResponse<ShippingFeeResponse>>('/PlaceOrder/calculate-shipping', data),
 }
 
 export default cartService
