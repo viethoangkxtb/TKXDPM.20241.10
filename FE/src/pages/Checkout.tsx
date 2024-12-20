@@ -75,44 +75,58 @@ const Checkout = () => {
     }
   }, [items, cartLoading, navigate])
 
-  // Calculate shipping fee
-  const calculateShippingFee = useCallback(async () => {
-    // Don't calculate if required fields are empty
-    if (!formData.district || !formData.city || items.length === 0) {
-      return;
+  // Trong hàm calculateShippingFee
+const calculateShippingFee = useCallback(async () => {
+  if (!formData.fullName || !formData.phone || !formData.address || !formData.district || !formData.city) {
+    setValidationErrors({
+      Name: ["Name is required"],
+      PhoneNumber: ["Phone number is required"], 
+      Village: ["Village is required"]
+    });
+    return;
+  }
+
+  setCalculating(true);
+  try {
+    const request = {
+      Name: formData.fullName,
+      PhoneNumber: formData.phone,
+      Village: formData.address,
+      province: formData.city,
+      district: formData.district,
+      isRushShipping: isRushShipping,
+      items: items.map(item => ({
+        mediaId: item.mediaId,
+        quantity: item.quantity
+      }))
+    };
+
+    const response = await cartService.calculateShippingFee(request);
+
+    // Kiểm tra response và data trước khi sử dụng
+    if (response?.data?.succeeded && response?.data?.data) {
+      const shippingData = response.data.data;
+      setShippingFee(shippingData.shippingFee);
+      // Có thể lưu thêm các thông tin khác
+      // setSubTotal(shippingData.subTotal);
+      // setTotal(shippingData.total);
+      setValidationErrors({});
+    } else {
+      toast.error('Không thể tính phí vận chuyển');
     }
 
-    setCalculating(true);
-    try {
-      const request: ShippingCalculationRequest = {
-        province: formData.city,
-        district: formData.district,
-        isRushShipping: isRushShipping,
-        items: items.map(item => ({
-          mediaId: item.mediaId,
-          quantity: item.quantity
-        }))
-      };
-
-      const response = await cartService.calculateShippingFee(request);
-
-      if (response.data.succeeded) {
-        setShippingFee(response.data.data || 0);
-        setValidationErrors({});
-      }
-    } catch (error: any) {
-      if (error.response?.data?.errors) {
-        setValidationErrors(error.response.data.errors);
-        toast.error('Vui lòng kiểm tra lại thông tin giao hàng');
-      } else {
-        console.error('Shipping calculation error:', error);
-        toast.error('Không thể tính phí vận chuyển. Vui lòng thử lại sau.');
-      }
-    } finally {
-      setCalculating(false);
+  } catch (error: any) {
+    if (error.response?.data?.errors) {
+      setValidationErrors(error.response.data.errors);
+    } else {
+      toast.error('Không thể tính phí vận chuyển. Vui lòng thử lại sau.');
     }
-  }, [formData.district, formData.city, items, isRushShipping]);
-
+    console.error('Shipping calculation error:', error);
+  } finally {
+    setCalculating(false);
+  }
+}, [formData, items, isRushShipping]);
+  
   // Effect to trigger shipping calculation with debounce
   useEffect(() => {
     const timer = setTimeout(() => {

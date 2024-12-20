@@ -22,17 +22,20 @@ export interface ValidationErrors {
 }
 
 export interface ShippingFeeResponse {
-  success: boolean
-  data?: {
-    shippingFee: number
-  }
-  errors?: ValidationErrors
-  message?: string
+  shippingFee: number
+  totalWeight: number
+  canRushShip: boolean
+  subTotal: number
+  total: number
 }
 // Thêm interface cho request
-export interface ShippingCalculationRequest {
+export // Interface cho request (đã được sử dụng)
+interface ShippingCalculationRequest {
+  Name: string
+  PhoneNumber: string
+  Village: string
   province: string
-  district: string 
+  district: string
   isRushShipping: boolean
   items: Array<{
     mediaId: string
@@ -68,10 +71,20 @@ export const cartService = {
   createOrder: (data: CreateOrderRequest) =>
     api.post<ApiResponse<Order>>('/cart/create-order', data),
 
-  // Add new method for shipping fee calculation
   // src/services/cart.ts
-calculateShippingFee: (data: ShippingCalculationRequest) => 
-  api.post<ApiResponse<number>>('/PlaceOrder/calculate-shipping', data),
+// Trong cartService:
+calculateShippingFee: (data: {
+  Name: string
+  PhoneNumber: string
+  Village: string
+  province: string
+  district: string
+  isRushShipping: boolean
+  items: Array<{
+    mediaId: string
+    quantity: number
+  }>
+}) => api.post<ApiResponse<ShippingFeeResponse>>('/PlaceOrder/calculate-shipping', data),
 }
 
 export default cartService
