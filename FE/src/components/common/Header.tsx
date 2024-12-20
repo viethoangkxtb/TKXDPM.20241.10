@@ -125,7 +125,7 @@ const Header = () => {
            <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-transparent bg-clip-text">
              1V4H
            </span>
-           <span className="font-medium">Books</span>
+           <span className="font-medium">MEDIA</span>
          </Link>
 
          {/* Desktop Navigation */}
