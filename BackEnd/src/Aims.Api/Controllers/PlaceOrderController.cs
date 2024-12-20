@@ -2,10 +2,12 @@
 using Aims.Application.Data;
 using Aims.Application.DTO.Order;
 using Aims.Application.Services.Media;
+using Aims.Application.Services.Order;
 using Aims.Application.Services.Shipping;
 using Aims.Domain.Common.Exceptions;
 using Aims.Domain.Entities;
 using Azure.Core;
+using EmailSubsystem.Interfaces;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +25,8 @@ namespace Aims.Api.Controllers
         private readonly ILogger<PlaceOrderController> _logger;
         private readonly IValidator<PlaceOrderRequest> _orderValidator;
         private readonly IValidator<ShippingFeeRequest> _shippingValidator;
+        private readonly IOrderService _orderService;
+
 
         public PlaceOrderController(
             IApplicationDbContext context,
@@ -30,7 +34,9 @@ namespace Aims.Api.Controllers
             IShippingService shippingService,
             ILogger<PlaceOrderController> logger,
             IValidator<PlaceOrderRequest> orderValidator,
-            IValidator<ShippingFeeRequest> shippingValidator)
+            IValidator<ShippingFeeRequest> shippingValidator,
+            IOrderService orderService
+            )
         {
             _context = context;
             _mediaService = mediaService;
@@ -38,6 +44,7 @@ namespace Aims.Api.Controllers
             _logger = logger;
             _orderValidator = orderValidator;
             _shippingValidator = shippingValidator;
+            _orderService = orderService;
         }
 
         [HttpPost("calculate-shipping")]
@@ -68,6 +75,7 @@ namespace Aims.Api.Controllers
                     Items: request.Items.Select(i =>
                         new OrderItemDto(
                             i.MediaId,
+                            mediaItems.First(mediaItems => mediaItems.Id == i.MediaId).ImageUrl,
                             mediaItems.First(m => m.Id == i.MediaId).Name,
                             i.Quantity,
                             mediaItems.First(m => m.Id == i.MediaId).Price
@@ -211,7 +219,7 @@ namespace Aims.Api.Controllers
                     Province: request.DeliveryInfo["province"],
                     District: request.DeliveryInfo["district"],
                     IsRushShipping: true,
-                    Items: request.Items.Select(i => new OrderItemDto(i.MediaId, "", i.Quantity, 0)).ToList()
+                    Items: request.Items.Select(i => new OrderItemDto(i.MediaId,"", "", i.Quantity, 0)).ToList()
                 ));
 
                 if (!shippingCalc.CanRushShip)
@@ -275,7 +283,7 @@ namespace Aims.Api.Controllers
                 Province: request.DeliveryInfo["province"],
                 District: request.DeliveryInfo["district"],
                 IsRushShipping: bool.Parse(request.DeliveryInfo["isRushShipping"]),
-                Items: request.Items.Select(i => new OrderItemDto(i.MediaId, "", i.Quantity, 0)).ToList()
+                Items: request.Items.Select(i => new OrderItemDto(i.MediaId,"", "", i.Quantity, 0)).ToList()
             ));
 
             // Create order
@@ -306,11 +314,29 @@ namespace Aims.Api.Controllers
 
             // Create invoice
             order.CreateInvoice();
+            var cart = await _context.Carts
+                   .Include(c => c.Items)
+                   .FirstOrDefaultAsync(c => (c.UserId != null && c.UserId == order.UserId) || (c.SessionId != null && c.SessionId == order.SessionId));
+            foreach (var item in order.OrderItems)
+            {
+                if (cart != null)
+                {
+                    var cartId = cart.Id;
+                    var cartItem = cart.Items.FirstOrDefault(i => i.MediaId == item.MediaId);
+                    if (cartItem != null)
+                    {
+                        _context.CartItems.Remove(cartItem);
+                    }
 
+                }
+            }
             // Save changes
             await _context.Orders.AddAsync(order);
             await _context.SaveChangesAsync(CancellationToken.None);
 
+            // Send email notification if user is authenticated
+            // Send order confirmation email
+            await _orderService.SendOrderConfirmationEmail(order, mediaItems);
             // Return order DTO
             return new OrderDto(
                 order.Id,
@@ -319,6 +345,7 @@ namespace Aims.Api.Controllers
                 order.Invoice!.Amount,
                 order.OrderItems.Select(item => new OrderItemDto(
                     item.MediaId,
+                    mediaItems.First(m => m.Id == item.MediaId).ImageUrl,
                     mediaItems.First(m => m.Id == item.MediaId).Name,
                     item.Quantity,
                     item.Price
