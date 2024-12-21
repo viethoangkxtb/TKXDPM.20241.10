@@ -11,8 +11,10 @@ export interface User {
   username: string
   email: string
   name: string
-  avatar: string
+  avatar: string | null
   role: string
+  createdAt: string
+  isLocked?: boolean
 }
 
 export interface AuthResponse {
@@ -64,6 +66,25 @@ export interface Order {
 
 export interface PaginatedResponse<T> {
   items: T[]
+  totalItems: number
+  currentPage: number
+  totalPages: number
+}
+
+// Admin types
+export interface DashboardStats {
+  totalOrders: number
+  totalRevenue: number
+  totalProducts: number
+  totalCustomers: number
+}
+
+export interface AdminUser extends User {
+  isLocked: boolean
+}
+
+export interface AdminPaginatedUsers {
+  users: AdminUser[]
   totalItems: number
   currentPage: number
   totalPages: number
