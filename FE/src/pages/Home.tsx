@@ -1,12 +1,18 @@
-import { useEffect, useState, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
-import { AppDispatch } from '@/store'
-import { searchProducts } from '@/store/productSlice'
-import { addToCart } from '@/store/cartSlice'
-import { Media } from '@/types/api'
-import { ArrowRight, ShoppingCart, ChevronLeft, ChevronRight, Eye } from 'lucide-react'
-import { toast } from 'react-toastify'
+import { useEffect, useState, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "@/store";
+import { searchProducts } from "@/store/productSlice";
+import { addToCart } from "@/store/cartSlice";
+import { Media } from "@/types/api";
+import {
+  ArrowRight,
+  ShoppingCart,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+} from "lucide-react";
+import { toast } from "react-toastify";
 
 const BookSkeleton = () => (
   <div className="animate-pulse">
@@ -14,31 +20,31 @@ const BookSkeleton = () => (
     <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
     <div className="h-4 bg-gray-200 rounded w-1/2"></div>
   </div>
-)
+);
 
 interface BookCardProps {
-  book: Media
-  onAddToCart: (id: string) => Promise<void>
+  book: Media;
+  onAddToCart: (id: string) => Promise<void>;
 }
 
 const BookCard = ({ book, onAddToCart }: BookCardProps) => {
-  const [showDetails, setShowDetails] = useState(false)
+  const [showDetails, setShowDetails] = useState(false);
 
   const handleAddToCart = async (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();
+    e.stopPropagation();
     try {
-      await onAddToCart(book.id)
-      toast.success('Đã thêm vào giỏ hàng!', {
-        autoClose: 2000
-      })
+      await onAddToCart(book.id);
+      toast.success("Đã thêm vào giỏ hàng!", {
+        autoClose: 2000,
+      });
       // if (viewCart) {
       //   navigate('/cart')
       // }
     } catch (error) {
-      console.error('Error adding to cart:', error)
+      console.error("Error adding to cart:", error);
     }
-  }
+  };
 
   return (
     <div className="group relative">
@@ -47,11 +53,11 @@ const BookCard = ({ book, onAddToCart }: BookCardProps) => {
           src={book.imageUrl}
           alt={book.name}
           className="w-full h-full object-cover object-center transition duration-300 group-hover:scale-105"
-          style={{ objectFit: 'cover' }}
+          style={{ objectFit: "cover" }}
         />
-        <div 
+        <div
           className={`absolute inset-0 bg-black/70 transition-opacity duration-300 flex items-center justify-center
-            ${showDetails ? 'opacity-100' : 'opacity-0'}`}
+            ${showDetails ? "opacity-100" : "opacity-0"}`}
           onMouseEnter={() => setShowDetails(true)}
           onMouseLeave={() => setShowDetails(false)}
         >
@@ -91,48 +97,54 @@ const BookCard = ({ book, onAddToCart }: BookCardProps) => {
         </Link>
       </div>
     </div>
-  )
-}
+  );
+};
 
 interface BookCarouselProps {
-  title: string
-  books: Media[]
-  viewAll: string
-  onAddToCart: (id: string) => Promise<void>
+  title: string;
+  books: Media[];
+  viewAll: string;
+  onAddToCart: (id: string) => Promise<void>;
 }
 
-const BookCarousel = ({ title, books, viewAll, onAddToCart }: BookCarouselProps) => {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [showLeftArrow, setShowLeftArrow] = useState(false)
-  const [showRightArrow, setShowRightArrow] = useState(true)
+const BookCarousel = ({
+  title,
+  books,
+  viewAll,
+  onAddToCart,
+}: BookCarouselProps) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showLeftArrow, setShowLeftArrow] = useState(false);
+  const [showRightArrow, setShowRightArrow] = useState(true);
 
-  const scroll = (direction: 'left' | 'right') => {
-    if (!scrollRef.current) return
-    const scrollAmount = scrollRef.current.clientWidth * 0.8
-    const newScroll = direction === 'left' 
-      ? scrollRef.current.scrollLeft - scrollAmount
-      : scrollRef.current.scrollLeft + scrollAmount
-    
+  const scroll = (direction: "left" | "right") => {
+    if (!scrollRef.current) return;
+    const scrollAmount = scrollRef.current.clientWidth * 0.8;
+    const newScroll =
+      direction === "left"
+        ? scrollRef.current.scrollLeft - scrollAmount
+        : scrollRef.current.scrollLeft + scrollAmount;
+
     scrollRef.current.scrollTo({
       left: newScroll,
-      behavior: 'smooth'
-    })
-  }
+      behavior: "smooth",
+    });
+  };
 
   const handleScroll = () => {
-    if (!scrollRef.current) return
-    setShowLeftArrow(scrollRef.current.scrollLeft > 0)
+    if (!scrollRef.current) return;
+    setShowLeftArrow(scrollRef.current.scrollLeft > 0);
     setShowRightArrow(
-      scrollRef.current.scrollLeft < 
-      scrollRef.current.scrollWidth - scrollRef.current.clientWidth
-    )
-  }
+      scrollRef.current.scrollLeft <
+        scrollRef.current.scrollWidth - scrollRef.current.clientWidth
+    );
+  };
 
   return (
     <div className="relative">
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-3xl font-bold">{title}</h2>
-        <Link 
+        <Link
           to={viewAll}
           className="text-blue-600 hover:text-blue-700 flex items-center gap-2"
         >
@@ -143,8 +155,8 @@ const BookCarousel = ({ title, books, viewAll, onAddToCart }: BookCarouselProps)
 
       <div className="relative group">
         {showLeftArrow && (
-          <button 
-            onClick={() => scroll('left')}
+          <button
+            onClick={() => scroll("left")}
             className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white shadow-lg transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -152,15 +164,15 @@ const BookCarousel = ({ title, books, viewAll, onAddToCart }: BookCarouselProps)
         )}
 
         {showRightArrow && (
-          <button 
-            onClick={() => scroll('right')}
+          <button
+            onClick={() => scroll("right")}
             className="absolute right-0 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-white shadow-lg transform translate-x-1/2 opacity-0 group-hover:opacity-100 transition"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
         )}
 
-        <div 
+        <div
           ref={scrollRef}
           className="flex gap-6 overflow-x-auto scrollbar-hide scroll-smooth"
           onScroll={handleScroll}
@@ -173,75 +185,82 @@ const BookCarousel = ({ title, books, viewAll, onAddToCart }: BookCarouselProps)
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const Home = () => {
-  const navigate = useNavigate()
-  const dispatch = useDispatch<AppDispatch>()
-  const [featuredBooks, setFeaturedBooks] = useState<Media[]>([])
-  const [newReleases, setNewReleases] = useState<Media[]>([])
-  const [bestSellers, setBestSellers] = useState<Media[]>([])
-  const [loading, setLoading] = useState(true)
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
+  const [featuredBooks, setFeaturedBooks] = useState<Media[]>([]);
+  const [newReleases, setNewReleases] = useState<Media[]>([]);
+  const [bestSellers, setBestSellers] = useState<Media[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchBooks = async () => {
       try {
         const [featuredResult, newResult, bestResult] = await Promise.all([
-          dispatch(searchProducts({
-            mediaType: 'Book',
-            pageSize: 10,
-            //filter: 'featured'
-          })).unwrap(),
-          dispatch(searchProducts({
-            mediaType: 'Book',
-            pageSize: 10,
-            //filter: 'new'
-          })).unwrap(),
-          dispatch(searchProducts({
-            mediaType: 'Book',
-            pageSize: 10,
-            //filter: 'bestseller'
-          })).unwrap()
-        ])
+          dispatch(
+            searchProducts({
+              mediaType: "Book",
+              pageSize: 10,
+              //filter: 'featured'
+            })
+          ).unwrap(),
+          dispatch(
+            searchProducts({
+              mediaType: "Book",
+              pageSize: 10,
+              //filter: 'new'
+            })
+          ).unwrap(),
+          dispatch(
+            searchProducts({
+              mediaType: "Book",
+              pageSize: 10,
+              //filter: 'bestseller'
+            })
+          ).unwrap(),
+        ]);
 
-        if (featuredResult?.data?.items) setFeaturedBooks(featuredResult.data.items)
-        if (newResult?.data?.items) setNewReleases(newResult.data.items)
-        if (bestResult?.data?.items) setBestSellers(bestResult.data.items)
-
+        if (featuredResult?.data?.items)
+          setFeaturedBooks(featuredResult.data.items);
+        if (newResult?.data?.items) setNewReleases(newResult.data.items);
+        if (bestResult?.data?.items) setBestSellers(bestResult.data.items);
       } catch (error) {
-        console.error('Error fetching books:', error)
+        console.error("Error fetching books:", error);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
-    fetchBooks()
-  }, [dispatch])
+    fetchBooks();
+  }, [dispatch]);
 
   const handleAddToCart = async (mediaId: string): Promise<void> => {
     try {
-      await dispatch(addToCart({
-        mediaId,
-        quantity: 1
-      })).unwrap()
+      await dispatch(
+        addToCart({
+          mediaId,
+          quantity: 1,
+        })
+      ).unwrap();
     } catch (error) {
-      console.error('Error adding to cart:', error)
-      throw error // Re-throw to handle in components
+      console.error("Error adding to cart:", error);
+      throw error; // Re-throw to handle in components
     }
-  }
-
+  };
 
   const handleNewsletterSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const formData = new FormData(e.currentTarget)
-    const email = formData.get('email')?.toString()
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email")?.toString();
 
     if (email) {
-      alert('Cảm ơn bạn đã đăng ký nhận thông tin!')
-      e.currentTarget.reset()
+      alert("Cảm ơn bạn đã đăng ký nhận thông tin!");
+      e.currentTarget.reset();
     }
-  }
+  };
 
   if (loading) {
     return (
@@ -255,7 +274,7 @@ const Home = () => {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -273,14 +292,14 @@ const Home = () => {
               Tìm kiếm những cuốn sách hay nhất với giá tốt nhất tại 1V4H BOOKS
             </p>
             <div className="flex gap-4 animate-fade-in-delay-2">
-              <button 
-                onClick={() => navigate('/category/all')}
+              <button
+                onClick={() => navigate("/category/all")}
                 className="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-blue-50 transition transform hover:-translate-y-0.5"
               >
                 Khám phá ngay
               </button>
               <button
-                onClick={() => navigate('/flash-sale')}
+                onClick={() => navigate("/flash-sale")}
                 className="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white/10 transition transform hover:-translate-y-0.5"
               >
                 Flash Sale
@@ -307,9 +326,24 @@ const Home = () => {
           <h2 className="text-3xl font-bold mb-8">Danh mục sách</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { name: 'Books', image: 'https://images.pexels.com/photos/159866/books-book-pages-read-literature-159866.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500', slug: 'book' },
-              { name: 'CDs', image: 'https://cdn.stereo.vn/uploads/2022/03/REAVON_cd-dvd-blu-ray-uhd-4K-768x389_m.jpeg', slug: 'cd' },
-              { name: 'DVDs', image: 'https://audiohoanghai.com/media/product/8766_4k_ubf_x700.jpg', slug: 'dvd' },
+              {
+                name: "Books",
+                image:
+                  "https://images.pexels.com/photos/159866/books-book-pages-read-literature-159866.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",
+                slug: "book",
+              },
+              {
+                name: "CDs",
+                image:
+                  "https://cdn.stereo.vn/uploads/2022/03/REAVON_cd-dvd-blu-ray-uhd-4K-768x389_m.jpeg",
+                slug: "cd",
+              },
+              {
+                name: "DVDs",
+                image:
+                  "https://audiohoanghai.com/media/product/8766_4k_ubf_x700.jpg",
+                slug: "dvd",
+              },
             ].map((category) => (
               <button
                 key={category.slug}
@@ -323,7 +357,9 @@ const Home = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent">
                   <div className="absolute bottom-4 left-4">
-                    <h3 className="text-white text-xl font-bold">{category.name}</h3>
+                    <h3 className="text-white text-xl font-bold">
+                      {category.name}
+                    </h3>
                   </div>
                 </div>
               </button>
@@ -360,9 +396,12 @@ const Home = () => {
               Đăng ký nhận thông tin
             </h2>
             <p className="text-blue-100 mb-8">
-            Nhận thông tin về sách mới và khuyến mãi hấp dẫn
+              Nhận thông tin về sách mới và khuyến mãi hấp dẫn
             </p>
-            <form onSubmit={handleNewsletterSubmit} className="flex gap-4 max-w-md mx-auto">
+            <form
+              onSubmit={handleNewsletterSubmit}
+              className="flex gap-4 max-w-md mx-auto"
+            >
               <input
                 type="email"
                 name="email"
@@ -382,7 +421,9 @@ const Home = () => {
       </section>
 
       {/* Custom styles */}
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .animate-fade-in {
           animation: fadeIn 0.8s ease-out;
         }
@@ -414,9 +455,11 @@ const Home = () => {
           -ms-overflow-style: none;
           scrollbar-width: none;
         }
-      `}} />
+      `,
+        }}
+      />
     </div>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;
