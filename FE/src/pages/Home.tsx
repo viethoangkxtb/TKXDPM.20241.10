@@ -22,7 +22,6 @@ interface BookCardProps {
 }
 
 const BookCard = ({ book, onAddToCart }: BookCardProps) => {
-  const navigate = useNavigate()
   const [showDetails, setShowDetails] = useState(false)
 
   const handleAddToCart = async (e: React.MouseEvent) => {
