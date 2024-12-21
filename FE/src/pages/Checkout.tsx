@@ -45,7 +45,7 @@ const Checkout = () => {
   const [isRushShipping, setIsRushShipping] = useState(false)
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null)
   const [showPaymentButton, setShowPaymentButton] = useState(false)
-
+  const [isCanRushShipping, setIsCanRushShipping] = useState(false) 
   const [formData, setFormData] = useState<CheckoutForm>({
     fullName: user?.name || "",
     email: user?.email || "",
@@ -93,6 +93,7 @@ const Checkout = () => {
       if (response?.data?.succeeded && response?.data?.data) {
         const shippingData = response.data.data;
         setShippingFee(shippingData.shippingFee);
+        setIsCanRushShipping(shippingData.canRushShip);
         setValidationErrors({});
       } else {
         toast.error('Không thể tính phí vận chuyển');
@@ -128,6 +129,15 @@ const Checkout = () => {
 
   // Handle rush shipping toggle
   const handleRushShippingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if(!formData.address || !formData.district || !formData.city || !formData.phone || !formData.fullName|| formData.fullName === "" || formData.city === "" || formData.district === "" || formData.address === "" || formData.phone === "") {
+      toast.error('Vui lòng điền thông tin giao hàng trước khi chọn giao hàng nhanh')
+      return
+    }
+    if(!isCanRushShipping) {
+      setIsRushShipping(false)
+      toast.error('Giao hàng nhanh không khả dụng cho đơn hàng này')
+      return
+    }
     setIsRushShipping(e.target.checked);
   };
 
@@ -156,7 +166,7 @@ const handlePayment = async () => {
     setError(null)
 
     // Validate required fields
-    if (!formData.phone || !formData.address || !formData.district || !formData.city) {
+    if (!formData.phone || !formData.address || !formData.district || !formData.city || formData.fullName === "" || formData.city === "" || formData.district === "" || formData.address === "" || formData.phone === "") {
       setError("Vui lòng điền đầy đủ thông tin giao hàng")
       return
     }

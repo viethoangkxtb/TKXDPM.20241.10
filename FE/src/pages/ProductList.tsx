@@ -67,11 +67,13 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
     setIsAdding(true)
     try {
       await onAddToCart(product.id)
-      toast.success('Đã thêm vào giỏ hàng!')
-      const shouldViewCart = window.confirm('Thêm vào giỏ hàng thành công! Bạn có muốn xem giỏ hàng?')
-      if (shouldViewCart) {
-        navigate('/cart')
-      }
+      // toast.success('Đã thêm vào giỏ hàng!')
+      toast.success('Đã thêm vào giỏ hàng! Ấn để xem giỏ hàng', {
+        autoClose: 5000,
+        closeOnClick: true,
+        onClick: () => navigate('/cart')
+      })
+      
     } catch (error) {
       toast.error('Có lỗi xảy ra khi thêm vào giỏ hàng')
     } finally {
@@ -253,7 +255,7 @@ const ProductList = () => {
         const result = await dispatch(searchMedia({
           mediaType: getCategoryMediaType(categoryId),
           page: currentPage,
-          pageSize: 12,
+          pageSize: 20,
           searchTerm: searchParams.get('q') || undefined,
           author: searchParams.get('author') || undefined,
           publisher: searchParams.get('publisher') || undefined,
@@ -362,14 +364,14 @@ const ProductList = () => {
 
             {/* Products grid */}
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <ProductSkeleton key={i} />
                 ))}
               </div>
             ) : currentProducts.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                   {currentProducts.map((product) => (
                     <ProductCard
                       key={product.id}

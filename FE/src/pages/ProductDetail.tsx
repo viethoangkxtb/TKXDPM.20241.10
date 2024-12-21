@@ -60,11 +60,16 @@ const ProductDetail = () => {
         quantity
       })).unwrap()
       
-      toast.success('Đã thêm vào giỏ hàng!')
-      const viewCart = window.confirm('Thêm vào giỏ hàng thành công! Xem giỏ hàng ngay?')
-      if (viewCart) {
-        navigate('/cart')
-      }
+      // toast.success('Đã thêm vào giỏ hàng!')
+      toast.success('Thêm vào giỏ hàng thành công! Ấn để xem giỏ hàng', {
+        autoClose: 5000,
+        closeOnClick: true,
+        onClick: () => navigate('/cart')
+      })
+
+      // if (viewCart) {
+      //   navigate('/cart')
+      // }
     } catch (error) {
       toast.error('Có lỗi xảy ra khi thêm vào giỏ hàng')
     } finally {
@@ -110,8 +115,8 @@ const ProductDetail = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Product Image */}
-        <div className="space-y-4">
-          <div className="aspect-[3/4] rounded-lg overflow-hidden bg-gray-100">
+        <div className="space-y-4 ">
+          <div className="aspect-[3/4] rounded-lg overflow-hidden bg-gray-100 xl:max-h-[80%]">
             <img
               src={product.imageUrl || '/api/placeholder/600/800'}
               alt={product.name}

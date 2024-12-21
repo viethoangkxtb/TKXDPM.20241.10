@@ -6,6 +6,7 @@ import { searchProducts } from '@/store/productSlice'
 import { addToCart } from '@/store/cartSlice'
 import { Media } from '@/types/api'
 import { ArrowRight, ShoppingCart, ChevronLeft, ChevronRight, Eye } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 const BookSkeleton = () => (
   <div className="animate-pulse">
@@ -29,10 +30,12 @@ const BookCard = ({ book, onAddToCart }: BookCardProps) => {
     e.stopPropagation()
     try {
       await onAddToCart(book.id)
-      const viewCart = window.confirm('Thêm vào giỏ hàng thành công! Xem giỏ hàng ngay?')
-      if (viewCart) {
-        navigate('/cart')
-      }
+      toast.success('Đã thêm vào giỏ hàng!', {
+        autoClose: 2000
+      })
+      // if (viewCart) {
+      //   navigate('/cart')
+      // }
     } catch (error) {
       console.error('Error adding to cart:', error)
     }
@@ -305,9 +308,9 @@ const Home = () => {
           <h2 className="text-3xl font-bold mb-8">Danh mục sách</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { name: 'Books', image: '/api/placeholder/600/400', slug: 'book' },
-              { name: 'CDs', image: '/api/placeholder/600/400', slug: 'cd' },
-              { name: 'DVDs', image: '/api/placeholder/600/400', slug: 'dvd' },
+              { name: 'Books', image: 'https://images.pexels.com/photos/159866/books-book-pages-read-literature-159866.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500', slug: 'book' },
+              { name: 'CDs', image: 'https://cdn.stereo.vn/uploads/2022/03/REAVON_cd-dvd-blu-ray-uhd-4K-768x389_m.jpeg', slug: 'cd' },
+              { name: 'DVDs', image: 'https://audiohoanghai.com/media/product/8766_4k_ubf_x700.jpg', slug: 'dvd' },
             ].map((category) => (
               <button
                 key={category.slug}
