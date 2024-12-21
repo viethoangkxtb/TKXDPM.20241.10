@@ -31,18 +31,28 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("SessionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
-                        .IsUnique();
+                    b.HasIndex("SessionId");
 
-                    b.ToTable("Carts");
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("Carts", t =>
+                        {
+                            t.HasCheckConstraint("CK_Cart_UserIdOrSessionId", "([UserId] IS NOT NULL OR [SessionId] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Aims.Domain.Entities.CartItem", b =>
@@ -161,6 +171,11 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.Property<int>("InventoryQuantity")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsCanRushShip")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("MediaType")
                         .IsRequired()
                         .HasMaxLength(5)
@@ -171,6 +186,9 @@ namespace Aims.Infrastructure.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("PublisherName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -178,6 +196,9 @@ namespace Aims.Infrastructure.Data.Migrations
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Weight")
+                        .HasColumnType("decimal(8,3)");
 
                     b.HasKey("Id");
 
@@ -197,6 +218,15 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsRushShipping")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("SessionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<decimal>("ShippingFee")
                         .HasColumnType("decimal(18,2)");
 
@@ -208,7 +238,7 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("_deliveryInfo")
@@ -218,9 +248,16 @@ namespace Aims.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("Status");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", t =>
+                        {
+                            t.HasCheckConstraint("CK_Order_UserIdOrSessionId", "([UserId] IS NOT NULL OR [SessionId] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Aims.Domain.Entities.OrderMedia", b =>
@@ -265,9 +302,6 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("CreditCardId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid>("InvoiceId")
                         .HasColumnType("uniqueidentifier");
 
@@ -281,9 +315,8 @@ namespace Aims.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreditCardId");
-
-                    b.HasIndex("InvoiceId");
+                    b.HasIndex("InvoiceId")
+                        .IsUnique();
 
                     b.ToTable("PaymentTransactions");
                 });
@@ -391,8 +424,7 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.HasOne("Aims.Domain.Entities.User", "User")
                         .WithOne("Cart")
                         .HasForeignKey("Aims.Domain.Entities.Cart", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
                 });
@@ -408,7 +440,7 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.HasOne("Aims.Domain.Entities.Media", "Media")
                         .WithMany()
                         .HasForeignKey("MediaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Cart");
@@ -432,8 +464,7 @@ namespace Aims.Infrastructure.Data.Migrations
                     b.HasOne("Aims.Domain.Entities.User", "User")
                         .WithMany("Orders")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
                 });
@@ -459,19 +490,11 @@ namespace Aims.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Aims.Domain.Entities.PaymentTransaction", b =>
                 {
-                    b.HasOne("Aims.Domain.Entities.CreditCard", "CreditCard")
-                        .WithMany()
-                        .HasForeignKey("CreditCardId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Aims.Domain.Entities.Invoice", "Invoice")
-                        .WithMany("PaymentTransactions")
-                        .HasForeignKey("InvoiceId")
+                        .WithOne("PaymentTransaction")
+                        .HasForeignKey("Aims.Domain.Entities.PaymentTransaction", "InvoiceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("CreditCard");
 
                     b.Navigation("Invoice");
                 });
@@ -483,7 +506,8 @@ namespace Aims.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Aims.Domain.Entities.Invoice", b =>
                 {
-                    b.Navigation("PaymentTransactions");
+                    b.Navigation("PaymentTransaction")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Aims.Domain.Entities.Order", b =>

@@ -1,14 +1,34 @@
 using Aims.Api;
 using Aims.Application;
 using Aims.Infrastructure;
+using InterbankSubsystem;
 using Aims.Infrastructure.Data.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using Aims.Application.Jwt;
+using EmailSubsystem;
+using iText.Bouncycastleconnector;
+using iText.Kernel.Pdf;
+
 var builder = WebApplication.CreateBuilder(args);
+//new BouncyCastleFactoryCreator().SetupFactories();
 var Conf = builder.Configuration;
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(builder =>
+    {
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
+
 
 builder.Services
     .AddInfrastructureServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
+    .AddInterbankServices(builder.Configuration)
+    .AddEmailServices(builder.Configuration)
     .AddApiServices(builder.Configuration);
 
 builder.Services.AddControllers();
@@ -56,7 +76,9 @@ app.MapGet("/weatherforecast", () =>
 .WithName("GetWeatherForecast")
 .WithOpenApi();
 app.InitializeDatabaseAsync().Wait();
+app.UseCors();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 app.UseEndpoints(endpoints =>
 {

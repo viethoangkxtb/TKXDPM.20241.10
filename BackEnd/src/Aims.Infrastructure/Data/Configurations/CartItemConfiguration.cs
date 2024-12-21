@@ -15,12 +15,19 @@ namespace Aims.Infrastructure.Data.Configurations
         {
             builder.HasKey(ci => ci.Id);
 
+            builder.Property(ci => ci.CartId)
+                .IsRequired();
+
             builder.Property(ci => ci.Quantity)
                 .IsRequired();
 
             builder.HasOne(ci => ci.Media)
                 .WithMany()
                 .HasForeignKey(ci => ci.MediaId);
+            builder.HasOne(ci => ci.Media)
+                .WithMany()
+                .HasForeignKey(ci => ci.MediaId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

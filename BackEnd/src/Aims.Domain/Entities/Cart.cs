@@ -8,18 +8,30 @@ namespace Aims.Domain.Entities
     {
         private readonly List<CartItem> _items;
 
-        public Guid UserId { get; private set; }
-        public User User { get; private set; }
-        public IReadOnlyCollection<CartItem> Items => _items.AsReadOnly();
+        public Guid? UserId { get; private set; }
+        public string? SessionId { get; private set; }
+        public User? User { get; private set; }
+        public ICollection<CartItem> Items => _items.AsReadOnly();
 
         private Cart() 
         {
             _items = new List<CartItem>();
         }
 
-        public Cart(Guid userId) : this()
+        public Cart(Guid? userId = null, string? sessionId = null) : this()
         {
-            UserId = userId;
+            if (userId.HasValue)
+            {
+                UserId = userId.Value;
+            }
+            else if (!string.IsNullOrEmpty(sessionId))
+            {
+                SessionId = sessionId;
+            }
+            else
+            {
+                throw new DomainException("Either UserId or SessionId must be provided");
+            }
         }
 
         public void AddItem(Guid mediaId, int quantity)
@@ -34,7 +46,7 @@ namespace Aims.Domain.Entities
             }
             else
             {
-                var cartItem = new CartItem(Id, mediaId, quantity);
+                var cartItem = new CartItem(this.Id, mediaId, quantity);
                 _items.Add(cartItem);
             }
             UpdatedAt = DateTime.UtcNow;

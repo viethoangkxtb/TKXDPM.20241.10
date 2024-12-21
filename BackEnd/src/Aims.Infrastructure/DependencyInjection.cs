@@ -16,7 +16,9 @@ namespace Aims.Infrastructure
             var connectionString = configuration.GetConnectionString("Database");
             services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
             services.AddTransient<IEncryptor, Encryptor>();
-            services.AddJwt(configuration);
+            //services.AddJwt(configuration);
+            services.AddJwtAuthentication(configuration);
+
             services.AddDbContext<ApplicationDbContext>((sp, options) =>
             {
                 //options.AddInterceptors(sp.GetRequiredService<CommandInterceptor>());

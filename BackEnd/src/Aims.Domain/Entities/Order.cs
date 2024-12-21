@@ -13,25 +13,23 @@ namespace Aims.Domain.Entities
     {
         private readonly Dictionary<string, string> _deliveryInfo;
         private readonly List<OrderMedia> _orderItems;
-        public Guid UserId { get; private set; }
-        public User User { get; private set; }
+        public Guid? UserId { get; private set; }
+        public string? SessionId { get; private set; }
+        public User? User { get; private set; }
         public IReadOnlyDictionary<string, string> DeliveryInfo => _deliveryInfo;
         public IReadOnlyCollection<OrderMedia> OrderItems => _orderItems.AsReadOnly();
         public decimal ShippingFee { get; private set; }
         public string Status { get; private set; }
         public Invoice? Invoice { get; private set; }
-
+        public bool IsRushShipping { get; private set; }
         private Order()
         {
             _deliveryInfo = new Dictionary<string, string>();
             _orderItems = new List<OrderMedia>();
-            UserId = default!;
-            User = default!;
-            ShippingFee = 0;
             Status = string.Empty;
         }
 
-        public Order(Dictionary<string, string> deliveryInfo, decimal shippingFee, User user) : this()
+        public Order(Dictionary<string, string> deliveryInfo, decimal shippingFee, User? user = null, string? sessionId = null) : this()
         {
             if (!IsValidDeliveryInfo(deliveryInfo))
                 throw new DomainException("Invalid delivery information");
@@ -39,13 +37,31 @@ namespace Aims.Domain.Entities
             _deliveryInfo = deliveryInfo;
             ShippingFee = shippingFee;
             Status = "Created";
-            UserId = user.Id;
-            User = user;
+
+            if (user != null)
+            {
+                UserId = user.Id;
+                User = user;
+            }
+            else if (!string.IsNullOrEmpty(sessionId))
+            {
+                SessionId = sessionId;
+            }
+            else
+            {
+                throw new DomainException("Either User or SessionId must be provided");
+            }
+
+            IsRushShipping = deliveryInfo.ContainsKey("isRushShipping") &&
+                            bool.TryParse(deliveryInfo["isRushShipping"], out bool isRush) &&
+                            isRush;
         }
 
-        public void AddOrderItem(Media media, int quantity, decimal price)
+
+
+        public void AddOrderItem(Media media, int quantity)
         {
-            var orderItem = new OrderMedia(this, media, quantity, price);
+            var orderItem = new OrderMedia(this, media, quantity, media.Price);
             _orderItems.Add(orderItem);
             UpdatedAt = DateTime.UtcNow;
         }
@@ -80,9 +96,14 @@ namespace Aims.Domain.Entities
         {
             if (deliveryInfo == null) return false;
 
-            var requiredFields = new[] { "phoneNumber", "username", "village", "district", "province" };
+            var requiredFields = new[] { "phoneNumber", "username", "village", "district", "province", "isRushShipping" };
             return requiredFields.All(field =>
                 deliveryInfo.ContainsKey(field) && !string.IsNullOrWhiteSpace(deliveryInfo[field]));
+        }
+
+        public bool CanRushShip()
+        {
+            return OrderItems.Any(item => item.Media.IsCanRushShip);
         }
     }
 }

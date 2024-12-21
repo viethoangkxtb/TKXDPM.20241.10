@@ -27,7 +27,19 @@ namespace Aims.Infrastructure.Data.Configurations
                 .IsRequired()
                 .HasMaxLength(500);
 
-            // Set up TPH (Table-per-Hierarchy) inheritance
+            builder.Property(m => m.Price)
+                .HasColumnType("decimal(18,2)")
+                .IsRequired();
+
+            // Configure Weight với precision và scale cụ thể
+            builder.Property(m => m.Weight)
+                .HasColumnType("decimal(8,3)")  // 8 chữ số tổng, 3 chữ số sau dấu phẩy
+                .IsRequired();
+
+            builder.Property(m => m.IsCanRushShip)
+                .IsRequired()
+                .HasDefaultValue(false);
+
             builder.HasDiscriminator<string>("MediaType")
                 .HasValue<Book>("Book")
                 .HasValue<CD>("CD")

@@ -3,16 +3,21 @@ using Aims.Application.Data;
 using Aims.Application.DTO.Auth;
 using Aims.Application.DTO.Users;
 using Aims.Application.Jwt;
+using Aims.Application.Settings;
 using Aims.Domain.Common.Exceptions;
 using Aims.Domain.Entities;
+using EmailSubsystem.Interfaces;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Aims.Application.Services.Auth
 {
     public class AuthenticationService : IAuthenticationService
     {
+        private readonly IEmailService _emailService;
         private readonly IJwtBuilder _jwtBuilder;
         private readonly IEncryptor _encryptor;
         private readonly IApplicationDbContext _context;
@@ -21,13 +26,16 @@ namespace Aims.Application.Services.Auth
         private readonly ILogger<AuthenticationService> _logger;
 
         public AuthenticationService(
+            IEmailService emailService,
             IJwtBuilder jwtBuilder,
             IEncryptor encryptor,
             IApplicationDbContext context,
             IValidator<LoginRequest> loginValidator,
             IValidator<RegisterRequest> registerValidator,
-            ILogger<AuthenticationService> logger)
+            ILogger<AuthenticationService> logger
+            )
         {
+            _emailService = emailService;
             _jwtBuilder = jwtBuilder;
             _encryptor = encryptor;
             _context = context;
@@ -75,16 +83,37 @@ namespace Aims.Application.Services.Auth
                 "Customer"
             );
 
+            user.Lock();
+
             _context.Users.Add(user);
             await _context.SaveChangesAsync(CancellationToken.None);
 
             var token = _jwtBuilder.GetToken(user.Id, user.Role);
+            var verificationLink = $"http://aims.maiminhhoang.id.vn/api/v1/auth/verify-email?token={token}";
+            await _emailService.SendTemplatedEmailAsync(
+                request.Email!,
+                "VerifyEmail",
+                new 
+                {
+                    Name = request.Name,
+                    VerificationLink = verificationLink
+                });
             return new RegisterResponse(
                 token,
                 new UserDto(user.Id, user.Username, user.Email, user.Name, user.Avatar, user.Role)
             );
         }
 
+        public async Task VerifyEmail(string token )
+        {
+            var Id = Guid.Parse(_jwtBuilder.ValidateToken(token));
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == Id && u.IsLocked)
+                ?? throw new DomainException("Invalid verification token or account already verify");
+
+            user.Unlock();
+            await _context.SaveChangesAsync(CancellationToken.None);
+
+        }
     }
 
 }
