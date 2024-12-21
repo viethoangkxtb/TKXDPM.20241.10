@@ -10,6 +10,6 @@ namespace Aims.Application.Services.Shipping
     public interface IShippingService
     {
         Task<ShippingCalculationResponse> CalculateShippingFee(ShippingCalculationRequest request);
-        Task<Dictionary<string, decimal>> GetProvinceFees();
+        //Task<Dictionary<string, decimal>> GetProvinceFees();
     }
 }

@@ -6,7 +6,11 @@ using Aims.Infrastructure.Data.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Aims.Application.Jwt;
 using EmailSubsystem;
+using iText.Bouncycastleconnector;
+using iText.Kernel.Pdf;
+
 var builder = WebApplication.CreateBuilder(args);
+//new BouncyCastleFactoryCreator().SetupFactories();
 var Conf = builder.Configuration;
 
 builder.Services.AddCors(options =>
