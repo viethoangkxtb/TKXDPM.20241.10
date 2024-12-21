@@ -16,11 +16,13 @@ namespace Aims.Application.Services.Order
 {
     public class OrderService : IOrderService
     {
-        private readonly IEmailService _emailService;
-        private readonly IConfiguration _configuration;
-        private readonly IInvoiceGenerator _invoiceGenerator;
-        private readonly ILogger<OrderService> _logger;
-        private readonly IApplicationDbContext _context;
+        private readonly IEmailService _emailService; // Email service for sending emails
+        private readonly IConfiguration _configuration; // Configuration to access application settings
+        private readonly IInvoiceGenerator _invoiceGenerator; // Service for generating invoices
+        private readonly ILogger<OrderService> _logger; // Logger for logging events
+        private readonly IApplicationDbContext _context; // Database context for accessing order data
+        
+        // Constructor to initialize dependencies
         public OrderService(
             IEmailService emailService,
             IConfiguration configuration,
@@ -36,14 +38,18 @@ namespace Aims.Application.Services.Order
             _context = context;
         }
 
+        // Method to list orders for a specific user or session
         public async Task<IEnumerable<OrderDto>> ListOrders(Guid? userId = null, string? sessionId = null)
         {
+            // Check if either userId or sessionId is provided
             if (userId == null && sessionId == null)
             {
                 throw new ArgumentException("Either userId or sessionId must be provided");
             }
 
             var orders = new List<Aims.Domain.Entities.Order>();
+
+            // If userId is provided, fetch orders for the user
             if (userId != null)
             {
                 if (await _context.Users.FindAsync(userId) == null)
@@ -60,6 +66,7 @@ namespace Aims.Application.Services.Order
             }
             else
             {
+                // If sessionId is provided, fetch orders for the session
                 orders = await _context.Orders
                     .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.Media)
@@ -69,6 +76,7 @@ namespace Aims.Application.Services.Order
                     .ToListAsync();
             }
 
+            // Map orders to OrderDto for the response
             return orders.Select(o => new OrderDto(
                 o.Id,
                 o.Status,
@@ -84,13 +92,16 @@ namespace Aims.Application.Services.Order
             ));
         }
 
+        // Method to send an order confirmation email to the user
         public async Task SendOrderConfirmationEmail(Aims.Domain.Entities.Order order, List<Aims.Domain.Entities.Media> mediaItems)
         {
             try
             {
+                // Check if the user has a valid email
                 if (order.User?.Email == null)
                     return;
 
+                // Build the HTML table for order items
                 var orderItemsHtml = order.OrderItems.Select(item =>
                 {
                     var media = mediaItems.First(m => m.Id == item.MediaId);
@@ -106,9 +117,11 @@ namespace Aims.Application.Services.Order
                     </tr>";
                 }).Aggregate((a, b) => a + b);
 
+                // Calculate subtotal and prepare the order URL
                 var subtotal = order.OrderItems.Sum(item => item.Price * item.Quantity);
                 var orderUrl = $"{_configuration["AppSettings:FeUrl"]}/orders/{order.Id}";
 
+                // Send the order confirmation email using a template
                 await _emailService.SendTemplatedEmailAsync(
                     order.User.Email,
                     "OrderConfirmed",
@@ -127,21 +140,27 @@ namespace Aims.Application.Services.Order
             }
             catch (Exception ex)
             {
+                // Log error and don't fail the order if the email fails
                 _logger.LogError(ex, "Failed to send order confirmation email for order {OrderId}", order.Id);
-                // Don't throw - we don't want to fail the order if email fails
+                // Don't throw - we don't want to fail the order if email fails :)))
             }
         }
 
+        // Method to send a payment success email to the user with the invoice attached
         public async Task SendPaymentSuccessEmail(Aims.Domain.Entities.Order order, List<Aims.Domain.Entities.Media> mediaItems)
         {
             try
             {
+                // Check if the user has a valid email
                 if (order.User?.Email == null)
                     return;
 
                 var orderUrl = $"{_configuration["AppSettings:FeUrl"]}/orders/{order.Id}";
+                
+                // Generate PDF invoice for the order
                 var pdfInvoice =await _invoiceGenerator.GenerateInvoicePdf(order, mediaItems);
 
+                // Send the payment success email with invoice attached
                 await _emailService.SendTemplatedEmailAsync(
                     order.User.Email,
                     "PaymentSuccess",
@@ -162,6 +181,7 @@ namespace Aims.Application.Services.Order
                     }
                     });
 
+                // Log error and don't fail the payment if the email fails
                 _logger.LogInformation("Payment success email sent for order {OrderId}", order.Id);
             }
             catch (Exception ex)

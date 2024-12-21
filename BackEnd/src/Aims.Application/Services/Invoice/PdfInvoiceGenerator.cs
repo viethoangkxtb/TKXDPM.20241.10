@@ -11,46 +11,50 @@ namespace Aims.Application.Services.Invoice
 {
     public class PdfInvoiceGenerator : IInvoiceGenerator
     {
-        private readonly HttpClient _httpClient;
+        private readonly HttpClient _httpClient; // HTTP client for downloading image
         public PdfInvoiceGenerator(IHttpClientFactory httpClientFactory)
         {
-            _httpClient = httpClientFactory.CreateClient();
+            _httpClient = httpClientFactory.CreateClient(); // Initialize HTTP client
         }
+
+        // Generates a PDF invoice based on the order and associated media items
         public async Task<byte[]> GenerateInvoicePdf(Aims.Domain.Entities.Order order, List<Aims.Domain.Entities.Media> mediaItems)
         {
-            using var memoryStream = new MemoryStream();
-            var writer = new PdfWriter(memoryStream);
-            var pdf = new PdfDocument(writer);
-            var document = new iText.Layout.Document(pdf);
+            using var memoryStream = new MemoryStream(); // Stream to store PDF data
+            var writer = new PdfWriter(memoryStream); // Writer to write PDF content
+            var pdf = new PdfDocument(writer); // PDF document object
+            var document = new iText.Layout.Document(pdf); // Document layout object
             try
             {
                 // Add header
-                document.Add(new Paragraph($"Invoice #{order.Id}")
-                .SetFontSize(20)
-                .SetBold()
-                .SetTextAlignment(TextAlignment.CENTER));
+                document.Add(new Paragraph($"Invoice #{order.Id}") // Invoice ID as header
+                .SetFontSize(20) // Set font size
+                .SetBold() // Make text bold
+                .SetTextAlignment(TextAlignment.CENTER)); // Center align
 
-                document.Add(new Paragraph($"Date: {order.CreatedAt:d}")
-                    .SetTextAlignment(TextAlignment.RIGHT));
+                document.Add(new Paragraph($"Date: {order.CreatedAt:d}") // Display order creation date
+                    .SetTextAlignment(TextAlignment.RIGHT)); // Align to the right
 
                 // Add delivery info
-                var deliveryInfo = new iText.Layout.Element.Table(2)
-                    .UseAllAvailableWidth()
-                    .SetMarginTop(20);
+                var deliveryInfo = new iText.Layout.Element.Table(2) // Create table with 2 columns
+                    .UseAllAvailableWidth() // Use full available width
+                    .SetMarginTop(20); // Add margin on top
 
+
+                // Add delivery info cells
                 deliveryInfo.AddCell(new Cell().Add(new Paragraph("Delivery Information:")));
                 deliveryInfo.AddCell(new Cell().Add(new Paragraph($"Name: {order.DeliveryInfo["username"]}\n" +
                     $"Phone: {order.DeliveryInfo["phoneNumber"]}\n" +
                     $"Address: {order.DeliveryInfo["village"]}, {order.DeliveryInfo["district"]}, {order.DeliveryInfo["province"]}")));
 
-                document.Add(deliveryInfo);
+                document.Add(deliveryInfo); // Add delivery info table to document
 
                 // Add items table
-                var itemsTable = new iText.Layout.Element.Table(5)
-                    .UseAllAvailableWidth()
-                    .SetMarginTop(20);
+                var itemsTable = new iText.Layout.Element.Table(5) // Create table with 5 columns
+                    .UseAllAvailableWidth() // Use full available width
+                    .SetMarginTop(20); // Add margin on top
 
-                // Add header row
+                // Add header row, add header row for items table
                 itemsTable.AddHeaderCell("Image");
                 itemsTable.AddHeaderCell("Product");
                 itemsTable.AddHeaderCell("Quantity");
@@ -58,43 +62,44 @@ namespace Aims.Application.Services.Invoice
                 itemsTable.AddHeaderCell("Total");
 
                 // Add items
-                foreach (var item in order.OrderItems)
+                foreach (var item in order.OrderItems) // Loop through order items
                 {
-                    var media = mediaItems.First(m => m.Id == item.MediaId);
+                    var media = mediaItems.First(m => m.Id == item.MediaId); // Find media item by ID
                     var imageCell = new Cell();
                     try
                     {
-                        var imageBytes = await DownloadImage(media.ImageUrl);
-                        if (imageBytes.Length > 0)
+                        var imageBytes = await DownloadImage(media.ImageUrl); // Download image bytes
+                        if (imageBytes.Length > 0) // Check if image is available
                         {
-                            var imageData = ImageDataFactory.Create(imageBytes);
-                            var image = new Image(imageData)
-                                .SetWidth(50)
-                                .SetHeight(50)
-                                .SetAutoScale(true);
-                            imageCell.Add(image);
+                            var imageData = ImageDataFactory.Create(imageBytes); // Create image data
+                            var image = new Image(imageData) // Create image object
+                                .SetWidth(50) // Set image width
+                                .SetHeight(50) // Set image height
+                                .SetAutoScale(true); // Enable auto-scaling
+                            imageCell.Add(image); // Add image to cell
                         }
                     }
                     catch
                     {
-                        imageCell.Add(new Paragraph("No image"));
+                        imageCell.Add(new Paragraph("No image")); // Add placeholder if image is not available
                     }
-                    itemsTable.AddCell(imageCell);
-                    itemsTable.AddCell(media.Name);
-                    itemsTable.AddCell(item.Quantity.ToString());
-                    itemsTable.AddCell($"{item.Price:F2}vnd");
-                    itemsTable.AddCell($"{(item.Price * item.Quantity):F2}vnd");
+                    itemsTable.AddCell(imageCell); // Add image cell to table
+                    itemsTable.AddCell(media.Name); // Add product name
+                    itemsTable.AddCell(item.Quantity.ToString()); // Add quantity
+                    itemsTable.AddCell($"{item.Price:F2}vnd"); // Add price
+                    itemsTable.AddCell($"{(item.Price * item.Quantity):F2}vnd"); // Add total price for the item
                 }
 
-                document.Add(itemsTable);
+                document.Add(itemsTable); // Add items table to document
 
                 // Add summary
-                var subtotal = order.OrderItems.Sum(item => item.Price * item.Quantity);
+                var subtotal = order.OrderItems.Sum(item => item.Price * item.Quantity); // Calculate subtotal
 
-                var summaryTable = new iText.Layout.Element.Table(2)
-                    .UseAllAvailableWidth()
-                    .SetMarginTop(20);
+                var summaryTable = new iText.Layout.Element.Table(2) // Create summary table with 2 columns
+                    .UseAllAvailableWidth() // Use full available width
+                    .SetMarginTop(20); // Add margin on top
 
+                // Add summary rows
                 summaryTable.AddCell(new Cell().Add(new Paragraph("Subtotal:")).SetTextAlignment(TextAlignment.RIGHT));
                 summaryTable.AddCell(new Cell().Add(new Paragraph($"{subtotal:F2} vnd")));
 
@@ -104,27 +109,29 @@ namespace Aims.Application.Services.Invoice
                 summaryTable.AddCell(new Cell().Add(new Paragraph("Total:")).SetBold().SetTextAlignment(TextAlignment.RIGHT));
                 summaryTable.AddCell(new Cell().Add(new Paragraph($"{order.Invoice!.Amount:F2} vnd")).SetBold());
 
-                document.Add(summaryTable);
+                document.Add(summaryTable); // Add summary table to document
 
-                document.Close();
-                return memoryStream.ToArray();
+                document.Close(); // Close the document
+                return memoryStream.ToArray(); // Return PDF as byte array
             }
             catch (Exception)
             {
                 // Make sure to close the document even if an error occurs
                 document.Close();
-                throw;
+                throw; // Re-throw the exception
             }
         }
+
+        // Helper method to download image bytes from a URL
         private async Task<byte[]> DownloadImage(string imageUrl)
         {
             try
             {
-                return await _httpClient.GetByteArrayAsync(imageUrl);
+                return await _httpClient.GetByteArrayAsync(imageUrl); // Download and return image bytes
             }
             catch
             {
-                return Array.Empty<byte>();
+                return Array.Empty<byte>(); // Return empty array if download fails
             }
         }
     }
