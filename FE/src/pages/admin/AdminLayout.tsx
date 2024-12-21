@@ -1,6 +1,6 @@
 // src/pages/admin/AdminLayout.tsx
-import { Outlet } from 'react-router-dom'
-import { Sidebar } from '../../components/admin/Sidebar'
+import { Outlet } from "react-router-dom";
+import { Sidebar } from "../../components/admin/Sidebar";
 
 export const AdminLayout = () => {
   return (
@@ -10,5 +10,5 @@ export const AdminLayout = () => {
         <Outlet />
       </main>
     </div>
-  )
-}
+  );
+};
