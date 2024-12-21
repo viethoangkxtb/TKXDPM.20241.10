@@ -12,7 +12,6 @@ namespace Aims.Api.Controllers
     [ApiController]
     [ApiVersion("1.0")]
     [Route("api/v{version:apiVersion}/[controller]")]
-    [Authorize]
     public class CartController : ControllerBase
     {
         private readonly ICartService _cartService;
@@ -24,13 +23,30 @@ namespace Aims.Api.Controllers
             _logger = logger;
         }
 
+        private (Guid? userId, string? sessionId) GetUserIdentification()
+        {
+            var userId = User.Identity?.IsAuthenticated == true
+                ? Guid.Parse(User.Claims.First(c => c.Type == "userId").Value)
+                : (Guid?)null;
+
+            var sessionId = Request.Headers["X-Session-Id"].ToString();
+
+            if (!userId.HasValue && string.IsNullOrEmpty(sessionId))
+            {
+                throw new DomainException("Either authentication or session ID is required");
+            }
+
+            return (userId, sessionId);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetCart()
         {
             try
             {
-                var userId = Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
-                var cart = await _cartService.GetCart(userId);
+                var (userId, sessionId) = GetUserIdentification();
+                var cart = await _cartService.GetCart(userId, sessionId);
+
                 return Ok(new ApiResponse<CartDto>
                 {
                     Succeeded = true,
@@ -54,9 +70,9 @@ namespace Aims.Api.Controllers
         {
             try
             {
-                var userId = Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
-                await _cartService.AddToCart(userId, request.MediaId, request.Quantity);
-                var cart = await _cartService.GetCart(userId);
+                var (userId, sessionId) = GetUserIdentification();
+                await _cartService.AddToCart(userId, sessionId, request.MediaId, request.Quantity);
+                var cart = await _cartService.GetCart(userId, sessionId);
 
                 return Ok(new ApiResponse<CartDto>
                 {
@@ -80,9 +96,9 @@ namespace Aims.Api.Controllers
         {
             try
             {
-                var userId = Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
-                await _cartService.UpdateCartItemQuantity(userId, mediaId, request.Quantity);
-                var cart = await _cartService.GetCart(userId);
+                var (userId, sessionId) = GetUserIdentification();
+                await _cartService.UpdateCartItemQuantity(userId, sessionId, mediaId, request.Quantity);
+                var cart = await _cartService.GetCart(userId, sessionId);
 
                 return Ok(new ApiResponse<CartDto>
                 {
@@ -106,9 +122,9 @@ namespace Aims.Api.Controllers
         {
             try
             {
-                var userId = Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
-                await _cartService.RemoveFromCart(userId, mediaId);
-                var cart = await _cartService.GetCart(userId);
+                var (userId, sessionId) = GetUserIdentification();
+                await _cartService.RemoveFromCart(userId, sessionId, mediaId);
+                var cart = await _cartService.GetCart(userId, sessionId);
 
                 return Ok(new ApiResponse<CartDto>
                 {
@@ -132,8 +148,8 @@ namespace Aims.Api.Controllers
         {
             try
             {
-                var userId = Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
-                await _cartService.ClearCart(userId);
+                var (userId, sessionId) = GetUserIdentification();
+                await _cartService.ClearCart(userId, sessionId);
 
                 return Ok(new ApiResponse<object>
                 {
@@ -151,29 +167,29 @@ namespace Aims.Api.Controllers
             }
         }
 
-        [HttpPost("create-order")]
-        public async Task<IActionResult> CreateOrderFromCart([FromBody] CreateOrderFromCartRequest request)
-        {
-            try
-            {
-                var userId = Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
-                var order = await _cartService.CreateOrderFromCart(userId, request.DeliveryInfo, request.SelectedMediaIds);
+        //[HttpPost("create-order")]
+        //public async Task<IActionResult> CreateOrderFromCart([FromBody] CreateOrderFromCartRequest request)
+        //{
+        //    try
+        //    {
+        //        var (userId, sessionId) = GetUserIdentification();
+        //        var order = await _cartService.CreateOrderFromCart(userId, sessionId, request.DeliveryInfo, request.SelectedMediaIds);
 
-                return Ok(new ApiResponse<OrderDto>
-                {
-                    Succeeded = true,
-                    Data = order,
-                    Message = "Order created successfully"
-                });
-            }
-            catch (DomainException ex)
-            {
-                return BadRequest(new ApiResponse<OrderDto>
-                {
-                    Succeeded = false,
-                    Message = ex.Message
-                });
-            }
-        }
+        //        return Ok(new ApiResponse<OrderDto>
+        //        {
+        //            Succeeded = true,
+        //            Data = order,
+        //            Message = "Order created successfully"
+        //        });
+        //    }
+        //    catch (DomainException ex)
+        //    {
+        //        return BadRequest(new ApiResponse<OrderDto>
+        //        {
+        //            Succeeded = false,
+        //            Message = ex.Message
+        //        });
+        //    }
+        //}
     }
 }

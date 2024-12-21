@@ -1,8 +1,11 @@
 ﻿using Aims.Application.Services.Admin;
 using Aims.Application.Services.Auth;
 using Aims.Application.Services.Cart;
+using Aims.Application.Services.Invoice;
 using Aims.Application.Services.Media;
+using Aims.Application.Services.Order;
 using Aims.Application.Services.Payments;
+using Aims.Application.Services.Shipping;
 using Aims.Application.Settings;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -29,6 +32,7 @@ namespace Aims.Application
                 options.Configuration = configuration.GetSection("RedisSettings:ConnectionString").Value;
                 options.InstanceName = configuration.GetSection("RedisSettings:InstanceName").Value;
             });
+            services.AddHttpClient();
             services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
             services.AddFluentValidationAutoValidation();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -37,7 +41,9 @@ namespace Aims.Application
             services.AddScoped<IMediaService, MediaService>();
             services.Decorate<IMediaService, CachedMediaService>();
             services.AddScoped<ICartService, CartService>();
-
+            services.AddScoped<IShippingService, ShippingService>();
+            services.AddScoped<IInvoiceGenerator, PdfInvoiceGenerator>();
+            services.AddScoped<IOrderService, OrderService>();
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             return services;
         }

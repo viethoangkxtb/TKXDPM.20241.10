@@ -8,6 +8,7 @@ namespace Aims.Application.DTO.Order
 {
     public record OrderItemDto(
         Guid MediaId,
+        string ImageUrl,
         string MediaName,
         int Quantity,
         decimal Price

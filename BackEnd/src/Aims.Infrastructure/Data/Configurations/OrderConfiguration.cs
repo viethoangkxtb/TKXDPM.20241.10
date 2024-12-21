@@ -17,6 +17,14 @@ namespace Aims.Infrastructure.Data.Configurations
         {
             builder.HasKey(o => o.Id);
 
+            // Configure UserId as nullable
+            builder.Property(o => o.UserId)
+                .IsRequired(false);
+
+            builder.Property(o => o.SessionId)
+                .HasMaxLength(100)
+                .IsRequired(false);
+
             builder.Property(o => o.ShippingFee)
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();
@@ -25,6 +33,10 @@ namespace Aims.Infrastructure.Data.Configurations
                 .IsRequired()
                 .HasMaxLength(50);
 
+            builder.Property(o => o.IsRushShipping)
+                .IsRequired()
+                .HasDefaultValue(false);
+
             builder.Property<Dictionary<string, string>>("_deliveryInfo")
                 .HasColumnName("DeliveryInfo")
                 .HasConversion(
@@ -32,17 +44,26 @@ namespace Aims.Infrastructure.Data.Configurations
                     v => JsonSerializer.Deserialize<Dictionary<string, string>>(v, (JsonSerializerOptions)null)
                 )
                 .Metadata.SetValueComparer(new ValueComparer<Dictionary<string, string>>(
-                    (d1, d2) => d1.Count == d2.Count && !d1.Except(d2).Any(),
-                    d => d.Aggregate(0, (a, v) => HashCode.Combine(a, v.Key.GetHashCode(), v.Value.GetHashCode())),
-                    d => new Dictionary<string, string>(d)));
-
-            builder.HasOne(o => o.Invoice)
-                .WithOne(i => i.Order)
-                .HasForeignKey<Invoice>(i => i.OrderId);
+                    (c1, c2) => c1.Count == c2.Count && !c1.Except(c2).Any(),
+                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.Key.GetHashCode(), v.Value.GetHashCode())),
+                    c => new Dictionary<string, string>(c)
+                ));
 
             builder.HasOne(o => o.User)
-            .WithMany(u => u.Orders)
-            .HasForeignKey(o => o.UserId);
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Add check constraint to ensure either UserId or SessionId is not null
+            builder.ToTable(t => t.HasCheckConstraint(
+                "CK_Order_UserIdOrSessionId",
+                "([UserId] IS NOT NULL OR [SessionId] IS NOT NULL)"
+            ));
+
+            // Indexes for better query performance
+            builder.HasIndex(o => o.SessionId);
+            builder.HasIndex(o => o.Status);
         }
     }
 }

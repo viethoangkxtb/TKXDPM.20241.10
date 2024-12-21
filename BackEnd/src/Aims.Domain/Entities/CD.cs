@@ -12,8 +12,10 @@ namespace Aims.Domain.Entities
 
         private CD() : base() { }
 
-        public CD(string name, string author, string publisherName, string imageUrl, decimal price, int capacity)
-        : base(name, author, publisherName, imageUrl, price)
+
+        public CD(string name, string author, string publisherName, string imageUrl, decimal price,
+            int capacity, bool isCanRushShip = true, decimal weight = 0.2m)
+        : base(name, author, publisherName, imageUrl, price, isCanRushShip, weight)
         {
             SetCapacity(capacity);
         }
