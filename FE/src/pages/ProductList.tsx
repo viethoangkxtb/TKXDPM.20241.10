@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+// src/pages/ProductList.tsx
+import { useEffect, useState, useCallback } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { AppDispatch } from '@/store'
@@ -34,16 +35,8 @@ const CATEGORIES: CategoryOption[] = [
 const SORT_OPTIONS: SortOption[] = [
   { value: 'newest', label: 'Mới nhất' },
   { value: 'price-asc', label: 'Giá tăng dần' },
-  { value: 'price-desc', label: 'Giá giảm dần' },
-  { value: 'bestseller', label: 'Bán chạy nhất' },
-  { value: 'discount', label: 'Giảm giá nhiều' }
+  { value: 'price-desc', label: 'Giá giảm dần' }
 ]
-
-// Helper function to get mediaType from categoryId
-const getCategoryMediaType = (categoryId: string | undefined) => {
-  const category = CATEGORIES.find(cat => cat.id === categoryId)
-  return category?.mediaType || 'Book' // Default to Book if not found
-}
 
 // Loading Skeleton
 const ProductSkeleton = () => (
@@ -103,14 +96,7 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
       className="group relative bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300"
       onClick={handleViewDetail}
     >
-      {/* Discount badge if available */}
-      {product.price < (product.price * 1.2) && (
-        <div className="absolute top-2 right-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
-          -{Math.round((1 - product.price / (product.price * 1.2)) * 100)}%
-        </div>
-      )}
-
-      {/* Image container */}
+      {/* Product card content from previous code */}
       <div className="aspect-[2/3] relative overflow-hidden bg-gray-100">
         <img
           src={product.imageUrl || '/api/placeholder/300/450'}
@@ -119,7 +105,6 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           loading="lazy"
         />
         
-        {/* Quick actions overlay */}
         <div 
           className={`absolute inset-0 bg-black/70 flex items-center justify-center transition-opacity duration-300
             ${showDetails ? 'opacity-100' : 'opacity-0'}`}
@@ -160,7 +145,6 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
         </div>
       </div>
 
-      {/* Product info */}
       <div className="p-4">
         <h3 className="font-medium text-gray-900 group-hover:text-blue-600 transition line-clamp-2 min-h-[48px]">
           {product.name}
@@ -170,15 +154,16 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           <span className="text-lg font-bold text-red-600">
             {product.price.toLocaleString()}₫
           </span>
-          {product.price < (product.price * 1.2) && (
-            <span className="text-sm text-gray-400 line-through">
-              {(product.price * 1.2).toLocaleString()}₫
-            </span>
-          )}
         </div>
       </div>
     </div>
   )
+}
+
+// Helper function to get mediaType from categoryId
+const getCategoryMediaType = (categoryId: string | undefined) => {
+  const category = CATEGORIES.find(cat => cat.id === categoryId)
+  return category?.mediaType || 'Book' // Default to Book if not found
 }
 
 // Main Component
@@ -189,12 +174,54 @@ const ProductList = () => {
   const dispatch: AppDispatch = useDispatch()
 
   // States
+  // States
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [products, setProducts] = useState<Media[]>([])
+  const [filteredProducts, setFilteredProducts] = useState<Media[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'newest')
+
+  // Filter and sort function
+  // Filter and sort function
+  const filterAndSortProducts = useCallback((products: Media[], searchParams: URLSearchParams, sortBy: string) => {
+    let result = [...products]
+
+    // Apply price filters
+    const priceRanges = searchParams.getAll('price')
+    if (priceRanges.length > 0) {
+      result = result.filter(product => {
+        return priceRanges.some(range => {
+          const [min, max] = range.split('-').map(Number)
+          return product.price >= min && product.price <= max
+        })
+      })
+    }
+
+    // Apply publisher filter
+    const publishers = searchParams.getAll('publisher')
+    if (publishers.length > 0) {
+      result = result.filter(product => 
+        publishers.some(pub => 
+          product.publisherName.toLowerCase().includes(pub.toLowerCase())
+        )
+      )
+    }
+
+    // Apply sorting
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case 'price-asc':
+          return a.price - b.price
+        case 'price-desc':
+          return b.price - a.price
+        case 'newest':
+        default:
+          return 0 // Preserve original order for newest
+      }
+    })
+
+    return result
+  }, [])
 
   // Handlers
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -217,6 +244,7 @@ const ProductList = () => {
   }
 
   // API integration
+  // API integration
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true)
@@ -231,9 +259,10 @@ const ProductList = () => {
           publisher: searchParams.get('publisher') || undefined,
         })).unwrap()
 
-        if (result) {
-          setProducts(result.items)
-          setTotalPages(result.totalPages)
+        if (result?.items) {
+          // Apply filters and sorting directly to API results
+          const filtered = filterAndSortProducts(result.items, searchParams, sortBy)
+          setFilteredProducts(filtered)
         }
       } catch (error) {
         setError('Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại sau.')
@@ -243,7 +272,7 @@ const ProductList = () => {
     }
 
     fetchProducts()
-  }, [dispatch, categoryId, searchParams, currentPage, sortBy])
+  }, [dispatch, categoryId, currentPage, filterAndSortProducts, searchParams, sortBy])
 
   const handleAddToCart = async (mediaId: string) => {
     try {
@@ -259,6 +288,10 @@ const ProductList = () => {
   // Get current category
   const currentCategory = CATEGORIES.find(cat => cat.id === categoryId) 
     || { id: 'all', name: 'Tất cả sản phẩm', mediaType: 'Book' }
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredProducts.length / 12)
+  const currentProducts = filteredProducts.slice((currentPage - 1) * 12, currentPage * 12)
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -334,10 +367,10 @@ const ProductList = () => {
                   <ProductSkeleton key={i} />
                 ))}
               </div>
-            ) : products.length > 0 ? (
+            ) : currentProducts.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {products.map((product) => (
+                  {currentProducts.map((product) => (
                     <ProductCard
                       key={product.id}
                       product={product}
@@ -352,7 +385,7 @@ const ProductList = () => {
                     <Pagination
                       currentPage={currentPage}
                       pageSize={12}
-                      total={totalPages * 12}
+                      total={filteredProducts.length}
                       onChange={handlePageChange}
                     />
                   </div>

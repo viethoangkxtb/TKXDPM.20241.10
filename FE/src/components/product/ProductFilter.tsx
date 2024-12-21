@@ -10,18 +10,19 @@ interface FilterOption {
   value: string
 }
 
+// Adjusted price ranges to match actual product prices
 const PRICE_RANGES: FilterOption[] = [
-  { id: '0-50000', name: 'Dưới 50.000đ', value: '0-50000' },
-  { id: '50000-100000', name: '50.000đ - 100.000đ', value: '50000-100000' },
-  { id: '100000-200000', name: '100.000đ - 200.000đ', value: '100000-200000' },
-  { id: '200000-500000', name: '200.000đ - 500.000đ', value: '200000-500000' },
-  { id: '500000', name: 'Trên 500.000đ', value: '500000-999999999' }
+  { id: '0-30000', name: 'Dưới 30.000đ', value: '0-30000' },
+  { id: '30000-35000', name: '30.000đ - 35.000đ', value: '30000-35000' },
+  { id: '35000-40000', name: '35.000đ - 40.000đ', value: '35000-40000' }
 ]
 
-const PUBLISHERS = [
-  { id: 'nha-nam', name: 'Nhã Nam', value: 'nha-nam' },
-  { id: 'kim-dong', name: 'Kim Đồng', value: 'kim-dong' },
-  { id: 'tre', name: 'NXB Trẻ', value: 'tre' },
+// Publishers from the API data
+const PUBLISHERS: FilterOption[] = [
+  { id: 'addison-wesley', name: 'Addison-Wesley', value: 'Addison-Wesley' },
+  { id: 'prentice-hall', name: 'Prentice Hall', value: 'Prentice Hall' },
+  { id: 'oreilly-media', name: "O'Reilly Media", value: "O'Reilly Media" },
+  { id: 'microsoft-press', name: 'Microsoft Press', value: 'Microsoft Press' }
 ]
 
 const ProductFilter = () => {
