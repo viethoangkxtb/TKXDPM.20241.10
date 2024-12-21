@@ -77,7 +77,11 @@ const Login = () => {
       }
 
       toast.success('Đăng nhập thành công!')
+      if(formData.username?.includes('admin')) {
+        navigate('/admin')
+      } else {
       navigate('/')
+      }
     } catch (err) {
       // Error is handled by Redux
     }
