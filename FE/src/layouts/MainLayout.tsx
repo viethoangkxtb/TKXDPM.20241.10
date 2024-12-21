@@ -1,7 +1,7 @@
 // src/layouts/MainLayout.tsx
-import { Outlet } from 'react-router-dom'
-import Header from '../components/common/Header'
-import Footer from '../components/common/Footer'
+import { Outlet } from "react-router-dom";
+import Header from "../components/common/Header";
+import Footer from "../components/common/Footer";
 
 const MainLayout = () => {
   return (
@@ -12,7 +12,7 @@ const MainLayout = () => {
       </main>
       <Footer />
     </div>
-  )
-}
+  );
+};
 
-export default MainLayout
+export default MainLayout;

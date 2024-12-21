@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '@/store'
 import { Sidebar } from '../../components/admin/Sidebar'
 
+
 export const AdminLayout = () => {
   const navigate = useNavigate()
   const { user } = useSelector((state: RootState) => state.auth)
@@ -26,5 +27,6 @@ export const AdminLayout = () => {
         <Outlet />
       </main>
     </div>
+
   )
 }
