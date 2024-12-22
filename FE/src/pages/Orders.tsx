@@ -39,10 +39,12 @@ const Orders = () => {
         return 'Đã đặt hàng'
       case 'processing':
         return 'Đang xử lý'
-      case 'completed':
+      case 'paid' :
         return 'Hoàn thành'
       case 'cancelled':
         return 'Đã hủy'
+      case 'paymentcancelled':
+        return 'Thanh toán thất bại'
       default:
         return status
     }
@@ -147,7 +149,7 @@ const Orders = () => {
                 >
                   Xem chi tiết
                 </Link>
-                {order.status === 'Created' ? (
+                {order.status !== 'Paid' ? (
                   <button 
                      onClick={() => handlePaymentClick(order.id)}
                     className="btn btn-primary"
