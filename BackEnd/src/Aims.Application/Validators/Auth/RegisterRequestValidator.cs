@@ -8,8 +8,12 @@ using System.Threading.Tasks;
 
 namespace Aims.Application.Validators.Auth
 {
+    // Validator for the RegisterRequest class.
+    // Ensures that input data for user registration meets the specified requirements.
     public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
     {
+        // Validate Username: Ensure it is not empty, has a length of 6-50 characters,
+        // and only contains valid characters (letters, numbers, dots, underscores, or hyphens).
         public RegisterRequestValidator()
         {
             RuleFor(x => x.Username)
