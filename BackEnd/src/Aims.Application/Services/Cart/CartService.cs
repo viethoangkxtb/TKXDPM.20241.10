@@ -16,8 +16,12 @@ using System.Threading.Tasks;
 
 namespace Aims.Application.Services.Cart
 {
+
+    // Service implementation for managing shopping cart functionality.
     public class CartService : ICartService
     {
+
+        // Dependencies injected through the constructor
         private readonly IApplicationDbContext _context;
         private readonly IMediaService _mediaService;
         private readonly ILogger<CartService> _logger;
@@ -26,6 +30,7 @@ namespace Aims.Application.Services.Cart
         private readonly IValidator<CreateOrderFromCartRequest> _createOrderValidator;
         private readonly IShippingService _shippingService;
 
+        // Constructor for initializing CartService with dependencies.
         public CartService(
             IApplicationDbContext context,
             IMediaService mediaService,
@@ -44,12 +49,14 @@ namespace Aims.Application.Services.Cart
             _shippingService = shippingService;
         }
 
+        // Retrieves the cart for a specific user or session and calculates the total price.
         public async Task<CartDto> GetCart(Guid? userId = null, string? sessionId = null)
         {
             var cart = await GetCartWithItems(userId, sessionId);
             var mediaIds = cart.Items.Select(i => i.MediaId).ToList();
             var mediaItems = await _mediaService.GetMediaByIds(mediaIds);
 
+            // Map cart items to DTOs
             var cartItems = cart.Items.Select(item =>
             {
                 var media = mediaItems.First(m => m.Id == item.MediaId);
@@ -61,79 +68,84 @@ namespace Aims.Application.Services.Cart
                 );
             }).ToList();
 
-            var total = cartItems.Sum(item => item.Price * item.Quantity);
+            var total = cartItems.Sum(item => item.Price * item.Quantity); // Calculate total price
             return new CartDto(cart.Id, cartItems, total);
         }
 
+        // Adds an item to the cart and validates the request.
         public async Task AddToCart(Guid? userId, string? sessionId, Guid mediaId, int quantity)
         {
-            await _addToCartValidator.ValidateAndThrowAsync(new AddToCartRequest(mediaId, quantity));
+            await _addToCartValidator.ValidateAndThrowAsync(new AddToCartRequest(mediaId, quantity)); // Validate request
 
             var media = await _mediaService.GetMediaById(mediaId)
-                ?? throw new DomainException("Media not found");
+                ?? throw new DomainException("Media not found"); // Check if media exists
 
             if (media.InventoryQuantity < quantity)
             {
-                throw new DomainException("Not enough items in inventory");
+                throw new DomainException("Not enough items in inventory"); // Check inventory availability
             }
 
-            var cart = await GetCartWithItems(userId, sessionId);
+            var cart = await GetCartWithItems(userId, sessionId); // Retrieve cart
 
             try
             {
+                // Check if the item already exists in the cart
                 var cartItem = cart.Items.FirstOrDefault(i => i.MediaId == mediaId);
                 if (cartItem != null)
                 {
-                    cartItem.UpdateQuantity(cartItem.Quantity + quantity);
+                    cartItem.UpdateQuantity(cartItem.Quantity + quantity); // Update quantity
                 }
                 else
                 {
-                    var newCartItem = new CartItem(cart.Id, mediaId, quantity);
+                    var newCartItem = new CartItem(cart.Id, mediaId, quantity); // Add new item
                     _context.CartItems.Add(newCartItem);
                 }
 
-                await _context.SaveChangesAsync(CancellationToken.None);
-                _logger.LogInformation("Added item {MediaId} to cart {CartId}", mediaId, cart.Id);
+                await _context.SaveChangesAsync(CancellationToken.None); // Save changes
+                _logger.LogInformation("Added item {MediaId} to cart {CartId}", mediaId, cart.Id); // Log operation
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error adding item {MediaId} to cart {CartId}", mediaId, cart.Id);
+                _logger.LogError(ex, "Error adding item {MediaId} to cart {CartId}", mediaId, cart.Id); // Log operation
                 throw;
             }
         }
 
+        // Updates the quantity of an item in the cart.
         public async Task UpdateCartItemQuantity(Guid? userId, string? sessionId, Guid mediaId, int quantity)
         {
-            await _updateCartItemValidator.ValidateAndThrowAsync(new UpdateCartItemRequest(quantity));
+            await _updateCartItemValidator.ValidateAndThrowAsync(new UpdateCartItemRequest(quantity)); // Validate request
 
-            var cart = await GetCartWithItems(userId, sessionId);
+            var cart = await GetCartWithItems(userId, sessionId); // Retrieve cart
             var cartItem = cart.Items.FirstOrDefault(i => i.MediaId == mediaId)
-                ?? throw new DomainException("Item not found in cart");
+                ?? throw new DomainException("Item not found in cart"); // Ensure item exists
 
             var media = await _mediaService.GetMediaById(mediaId)
-                ?? throw new DomainException("Media not found");
+                ?? throw new DomainException("Media not found"); // Ensure media exists
 
             if (media.InventoryQuantity < quantity)
             {
-                throw new DomainException("Not enough items in inventory");
+                throw new DomainException("Not enough items in inventory"); // Check inventory
             }
 
             cartItem.UpdateQuantity(quantity);
-            await _context.SaveChangesAsync(CancellationToken.None);
+            await _context.SaveChangesAsync(CancellationToken.None); // Save changes
         }
 
+        // Removes an item from the cart.
         public async Task RemoveFromCart(Guid? userId, string? sessionId, Guid mediaId)
         {
-            var cart = await GetCartWithItems(userId, sessionId);
-            cart.RemoveItem(mediaId);
-            await _context.SaveChangesAsync(CancellationToken.None);
+            var cart = await GetCartWithItems(userId, sessionId); // Retrieve cart
+            cart.RemoveItem(mediaId); // Remove item
+            await _context.SaveChangesAsync(CancellationToken.None); // Save changes
         }
 
+        // Clears all items from the cart.
         public async Task ClearCart(Guid? userId, string? sessionId)
         {
-            var cart = await GetCartWithItems(userId, sessionId);
+            var cart = await GetCartWithItems(userId, sessionId); // Retrieve cart
             cart.Clear();
-            await _context.SaveChangesAsync(CancellationToken.None);
+            await _context.SaveChangesAsync(CancellationToken.None); // Save changes
         }
 
         //public async Task<OrderDto> CreateOrderFromCart(Guid? userId, string? sessionId, Dictionary<string, string> deliveryInfo, Guid[] selectedMediaIds)
@@ -212,6 +224,7 @@ namespace Aims.Application.Services.Cart
         //    );
         //}
 
+        // Retrieves the cart with associated items, creating a new cart if none exists.
         private async Task<Domain.Entities.Cart> GetCartWithItems(Guid? userId = null, string? sessionId = null)
         {
             var query = _context.Carts.Include(c => c.Items);

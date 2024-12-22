@@ -8,10 +8,12 @@ namespace Aims.Domain.Common
 {
     public abstract class EntityBase
     {
+        // Các thuộc tính chung
         public Guid Id { get; protected set; }
         public DateTime CreatedAt { get; protected set; }
         public DateTime? UpdatedAt { get; protected set; }
 
+        // Constructor
         protected EntityBase()
         {
             Id = Guid.NewGuid();
@@ -19,3 +21,4 @@ namespace Aims.Domain.Common
         }
     }
 }
+

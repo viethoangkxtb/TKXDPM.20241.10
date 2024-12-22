@@ -8,8 +8,14 @@ namespace Aims.Domain.Common
 {
     public abstract class ValueObject
     {
+        /// <summary>
+        /// Lấy các thành phần cần so sánh để kiểm tra sự bằng nhau.
+        /// </summary>
         protected abstract IEnumerable<object> GetEqualityComponents();
 
+        /// <summary>
+        /// So sánh đối tượng với đối tượng khác để kiểm tra sự bằng nhau.
+        /// </summary>
         public override bool Equals(object obj)
         {
             if (obj == null)
@@ -23,6 +29,9 @@ namespace Aims.Domain.Common
             return GetEqualityComponents().SequenceEqual(valueObject.GetEqualityComponents());
         }
 
+        /// <summary>
+        /// Lấy mã băm của đối tượng dựa trên các thành phần so sánh.
+        /// </summary>
         public override int GetHashCode()
         {
             return GetEqualityComponents()
