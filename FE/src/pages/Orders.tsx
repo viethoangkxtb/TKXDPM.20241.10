@@ -1,19 +1,25 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { AppDispatch, RootState } from "@/store"
 import { fetchOrders } from "@/store/orderSlice"
 import { Link } from "react-router-dom"
 import { paymentService } from "@/services/payment"
 import { toast } from "react-toastify"
+import { PaymentMethodModal } from "./PaymentMethodCard"
 
 const Orders = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { orders, loading, error } = useSelector((state: RootState) => state.orders)
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
+  const [selectedOrderId, setSelectedOrderId] = useState<string>("")
 
   useEffect(() => {
     dispatch(fetchOrders())
   }, [dispatch])
-
+  const handlePaymentClick = (orderId: string) => {
+    setSelectedOrderId(orderId)
+    setIsPaymentModalOpen(true)
+  }
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'created':
@@ -145,18 +151,7 @@ const Orders = () => {
                 </Link>
                 {order.status === 'Created' ? (
                   <button 
-                    onClick={async () => {
-                      try {
-                        const response = await paymentService.createPaymentUrl(order.id);
-                        const paymentUrl = response.data?.data;
-                        if (paymentUrl) {
-                          window.location.href = paymentUrl;
-                        }
-                      } catch (error) {
-                        console.error('Payment error:', error);
-                        toast.error('Có lỗi xảy ra khi tạo liên kết thanh toán');
-                      }
-                    }}
+                     onClick={() => handlePaymentClick(order.id)}
                     className="btn btn-primary"
                   >
                     Thanh toán
@@ -177,6 +172,11 @@ const Orders = () => {
           ))}
         </div>
       )}
+      <PaymentMethodModal 
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        orderId={selectedOrderId}
+      />
     </div>
   )
 }

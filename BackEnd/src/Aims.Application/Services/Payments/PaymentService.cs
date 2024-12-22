@@ -6,7 +6,11 @@ using Aims.Domain.Entities;
 using EmailSubsystem.Interfaces;
 using EmailSubsystem.Templates;
 using InterbankSubsystem.Interfaces;
+using InterbankSubsystem.Momo;
+using InterbankSubsystem.Paypal;
+using InterbankSubsystem.VNPay;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -19,7 +23,8 @@ namespace Aims.Application.Services.Payments
     public class PaymentService : IPaymentService
     {
         private readonly IApplicationDbContext _context;
-        private readonly IPaymentGateway _paymentGateway;
+        //private readonly IPaymentGateway _paymentGateway;
+        private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<PaymentService> _logger;
         private readonly IEmailService _emailService;
         private readonly IInvoiceGenerator _invoiceGenerator;
@@ -27,7 +32,8 @@ namespace Aims.Application.Services.Payments
         //private readonly Dictionary<string, IPaymentGateway> _paymentGateways;
         public PaymentService(
             IApplicationDbContext context,
-            IPaymentGateway paymentGateway,
+            //IPaymentGateway paymentGateway,
+            IServiceProvider serviceProvider,
             ILogger<PaymentService> logger,
             IEmailService emailService,
             IInvoiceGenerator invoiceGenerator,
@@ -36,7 +42,8 @@ namespace Aims.Application.Services.Payments
             )
         {
             _context = context;
-            _paymentGateway = paymentGateway;
+            //_paymentGateway = paymentGateway;
+            _serviceProvider = serviceProvider;
             _logger = logger;
             _emailService = emailService;
             _invoiceGenerator = invoiceGenerator;
@@ -44,10 +51,11 @@ namespace Aims.Application.Services.Payments
             //_paymentGateways = paymentGateways;
         }
 
-        public async Task<string> CreatePaymentUrl(Guid orderId,  string ipAddress, string provider = "vnpay")
+        public async Task<string> CreatePaymentUrl(Guid orderId,  string ipAddress, string provider = "momo")
         {
             //if (!_paymentGateways.TryGetValue(provider, out var gateway))
             //    throw new PaymentException($"Payment provider {provider} not found");
+            var gateway = GetPaymentGateway(provider);
             var order = await _context.Orders
                 .Include(o => o.Invoice)
                 .ThenInclude(i => i!.PaymentTransaction)
@@ -74,7 +82,7 @@ namespace Aims.Application.Services.Payments
 
             try
             {
-                var response = await _paymentGateway.CreatePaymentLink(request);
+                var response = await gateway.CreatePaymentLink(request);
                 if (response.Status == PaymentStatus.Failed)
                 {
                     transaction.UpdateStatus("Failed");
@@ -100,7 +108,8 @@ namespace Aims.Application.Services.Payments
         {
             try
             {
-                var response = await _paymentGateway.ProcessCallback(callbackData);
+                var gateway = GetPaymentGatewayFromCallback(callbackData);
+                var response = await gateway.ProcessCallback(callbackData);
                 var orderId = Guid.Parse(response.OrderId);
 
                 var order = await _context.Orders
@@ -152,6 +161,38 @@ namespace Aims.Application.Services.Payments
                 _logger.LogError(ex, "Error processing payment callback");
                 throw new PaymentException("Failed to process payment callback", ex);
             }
+        }
+
+        private IPaymentGateway GetPaymentGateway(string provider)
+        {
+            // Resolve correct gateway based on provider
+            return provider.ToLower() switch
+            {
+                "momo" => _serviceProvider.GetRequiredService<MomoGateway>(),
+                "vnpay" => _serviceProvider.GetRequiredService<VnPayGateway>(),
+                "paypal" => _serviceProvider.GetRequiredService<PayPalGateway>(),
+                _ => throw new PaymentException($"Payment provider {provider} not configured")
+            };
+        }
+
+        private IPaymentGateway GetPaymentGatewayFromCallback(IDictionary<string, string> callbackData)
+        {
+            _logger.LogInformation("Callback data received: {@CallbackData}", callbackData);
+
+            if (callbackData.ContainsKey("vnp_ResponseCode"))
+            {
+                return _serviceProvider.GetRequiredService<VnPayGateway>();
+            }
+            else if (callbackData.ContainsKey("partnerCode"))
+            {
+                return _serviceProvider.GetRequiredService<MomoGateway>();
+            }
+            else if (callbackData.ContainsKey("token") && callbackData.ContainsKey("PayerID"))
+            {
+                _logger.LogInformation("Identified as PayPal callback");
+                return _serviceProvider.GetRequiredService<PayPalGateway>();
+            }
+            throw new PaymentException("Unknown payment gateway");
         }
     }
 }

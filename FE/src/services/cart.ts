@@ -15,7 +15,6 @@ export interface PlaceOrderRequest {
     phoneNumber: string
     username: string
     note?: string
-    paymentMethod: string
   }
   items: Array<{
     mediaId: string
