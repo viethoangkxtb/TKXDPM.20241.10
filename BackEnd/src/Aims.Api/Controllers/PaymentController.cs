@@ -68,12 +68,12 @@ namespace Aims.Api.Controllers
         }
 
         [HttpPost("create-payment-url")]
-        public async Task<IActionResult> CreatePaymentUrl([FromBody] CreatePaymentUrlRequest request)
+        public async Task<IActionResult> CreatePaymentUrl([FromBody] CreatePaymentUrlRequest request, [FromQuery] string? gateway)
         {
             try
             {
                 var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
-                var paymentUrl = await _paymentService.CreatePaymentUrl(request.OrderId, ipAddress, "vnpay");
+                var paymentUrl = await _paymentService.CreatePaymentUrl(request.OrderId, ipAddress, gateway?.Length>0?gateway:"vnpay");
 
                 return Ok(new ApiResponse<string>
                 {
@@ -99,6 +99,7 @@ namespace Aims.Api.Controllers
         {
             try
             {
+
                 var transaction = await _paymentService.ProcessPaymentCallback(callbackData);
 
 

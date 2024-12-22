@@ -18,7 +18,6 @@ interface CheckoutForm {
   district: string;
   city: string;
   note: string;
-  paymentMethod: "cod" | "banking";
 }
 
 interface ValidationErrors {
@@ -52,6 +51,7 @@ const Checkout = () => {
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
   const [showPaymentButton, setShowPaymentButton] = useState(false);
   const [isCanRushShipping, setIsCanRushShipping] = useState(false);
+  const [method, setMethod] = useState("vnpay");
   const [formData, setFormData] = useState<CheckoutForm>({
     fullName: user?.name || "",
     email: user?.email || "",
@@ -60,7 +60,6 @@ const Checkout = () => {
     district: "",
     city: "",
     note: "",
-    paymentMethod: "cod",
   });
 
   // Initialize session
@@ -173,9 +172,10 @@ const Checkout = () => {
     if (!createdOrderId) return;
 
     try {
-      const response = await paymentService.createPaymentUrl(createdOrderId);
+      console.log(method);
+      const response = await paymentService.createPaymentUrl(createdOrderId, method);
       const paymentUrl = response.data?.data;
-
+      console.log(paymentUrl);
       if (paymentUrl) {
         window.location.href = paymentUrl;
       } else {
@@ -225,7 +225,6 @@ const Checkout = () => {
           phoneNumber: formData.phone,
           username: formData.fullName,
           note: formData.note,
-          paymentMethod: formData.paymentMethod,
         },
         items: items.map((item) => ({
           mediaId: item.mediaId,
@@ -242,15 +241,14 @@ const Checkout = () => {
       ).unwrap();
 
       // Handle different payment methods
-      if (formData.paymentMethod === "cod") {
-        navigate("/orders");
-      } else if (resultAction?.id) {
+      if (resultAction?.id) {
         // For online payment, proceed directly to payment
         try {
           const response = await paymentService.createPaymentUrl(
-            resultAction.id
+            resultAction.id, method
           );
           const paymentUrl = response.data?.data;
+          console.log(paymentUrl);
           if (paymentUrl) {
             window.location.href = paymentUrl;
           } else {
@@ -281,7 +279,10 @@ const Checkout = () => {
       setLoading(false);
     }
   };
-
+  const handlePaymentMethodChange = (value: string) => {
+    setMethod(value);
+    console.log(value);
+  };
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-6xl mx-auto">
@@ -455,44 +456,33 @@ const Checkout = () => {
                     Phương thức thanh toán *
                   </label>
                   <div className="space-y-3">
-                    <label className="flex items-center gap-3 p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="cod"
-                        checked={formData.paymentMethod === "cod"}
-                        onChange={handleInputChange}
-                        className="w-4 h-4 text-blue-600"
-                      />
-                      <div>
-                        <div className="font-medium">
-                          Thanh toán khi nhận hàng (COD)
-                        </div>
-                        <div className="text-sm text-gray-500">
-                          Thanh toán bằng tiền mặt khi nhận hàng
-                        </div>
-                      </div>
-                    </label>
-
-                    <label className="flex items-center gap-3 p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="banking"
-                        checked={formData.paymentMethod === "banking"}
-                        onChange={handleInputChange}
-                        className="w-4 h-4 text-blue-600"
-                      />
-                      <div>
-                        <div className="font-medium">
-                          Chuyển khoản ngân hàng
-                        </div>
-                        <div className="text-sm text-gray-500">
-                          Thanh toán qua internet banking
-                        </div>
-                      </div>
-                    </label>
-                  </div>
+                  <PaymentMethodCard
+                    selected={method === "vnpay"}
+                    title="VNPay"
+                    description="Thanh toán qua cổng VNPay"
+                    value="vnpay"
+                    icon="https://vinadesign.vn/uploads/images/2023/05/vnpay-logo-vinadesign-25-12-57-55.jpg"
+                    onChange={handlePaymentMethodChange}
+                  />
+                  
+                  <PaymentMethodCard
+                    selected={method === "momo"}
+                    title="MoMo"
+                    description="Thanh toán qua ví MoMo"
+                    value="momo"
+                    icon="https://img.mservice.com.vn/app/img/portal_documents/mini-app_design-guideline_branding-guide-1-2.png"
+                    onChange={handlePaymentMethodChange}
+                  />
+                  
+                  <PaymentMethodCard
+                    selected={method === "paypal"}
+                    title="PayPal"
+                    description="Thanh toán qua PayPal"
+                    value="paypal"
+                    icon="https://w7.pngwing.com/pngs/720/939/png-transparent-paypal-computer-icons-logo-paypal-blue-angle-service-thumbnail.png"
+                    onChange={handlePaymentMethodChange}
+                  />
+                </div>
                 </div>
 
                 {/* Submit Button */}
@@ -598,5 +588,41 @@ const Checkout = () => {
     </div>
   );
 };
-
+const PaymentMethodCard = ({ 
+  selected, 
+  title, 
+  description, 
+  value, 
+  icon, 
+  onChange 
+}: {
+  selected: boolean;
+  title: string;
+  description: string;
+  value: string;
+  icon: string;
+  onChange: (value: string) => void;
+}) => (
+  <label 
+    className={`flex items-center gap-4 p-4 border rounded-lg cursor-pointer transition-all duration-200 ${
+      selected ? 'border-blue-500 bg-blue-50' : 'hover:bg-gray-50'
+    }`}
+  >
+    <input
+      type="radio"
+      name="paymentMethod"
+      value={value}
+      checked={selected}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-4 h-4 text-blue-600"
+    />
+    <div className="flex items-center gap-3 flex-1">
+      <img src={icon} alt={title} className="w-8 h-8 object-contain" />
+      <div>
+        <div className="font-medium">{title}</div>
+        <div className="text-sm text-gray-500">{description}</div>
+      </div>
+    </div>
+  </label>
+);
 export default Checkout;
