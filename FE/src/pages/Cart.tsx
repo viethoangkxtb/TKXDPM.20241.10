@@ -1,50 +1,54 @@
 // src/pages/Cart.tsx
-import { useEffect, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
-import { useDispatch, useSelector } from "react-redux"
-import { AppDispatch, RootState } from "@/store"
-import { fetchCart, updateCartItem, removeFromCart } from "@/store/cartSlice"
-import { Trash2, ShoppingBag, ChevronLeft } from "lucide-react"
-import { toast } from "react-toastify"
-import { useSession } from '@/hooks/useSession'
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/store";
+import { fetchCart, updateCartItem, removeFromCart } from "@/store/cartSlice";
+import { Trash2, ShoppingBag, ChevronLeft } from "lucide-react";
+import { toast } from "react-toastify";
+import { useSession } from "@/hooks/useSession";
 const Cart = () => {
-  const navigate = useNavigate()
-  const dispatch = useDispatch<AppDispatch>()
-  const { items, total, loading, error } = useSelector((state: RootState) => state.cart)
-  const [updatingId, setUpdatingId] = useState<string | null>(null)
-  
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
+  const { items, total, loading, error } = useSelector(
+    (state: RootState) => state.cart
+  );
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
   // Ensure session is initialized
-  useSession()
+  useSession();
 
   useEffect(() => {
-    dispatch(fetchCart())
-  }, [dispatch])
+    dispatch(fetchCart());
+  }, [dispatch]);
 
   const handleUpdateQuantity = async (mediaId: string, newQuantity: number) => {
-    if (newQuantity < 1) return
+    if (newQuantity < 1) return;
     try {
-      setUpdatingId(mediaId)
-      await dispatch(updateCartItem({ mediaId, quantity: newQuantity })).unwrap()
+      setUpdatingId(mediaId);
+      await dispatch(
+        updateCartItem({ mediaId, quantity: newQuantity })
+      ).unwrap();
     } catch (error) {
-      toast.error('Không thể cập nhật số lượng')
+      toast.error("Không thể cập nhật số lượng");
     } finally {
-      setUpdatingId(null)
+      setUpdatingId(null);
     }
-  }
+  };
 
   const handleRemoveItem = async (mediaId: string) => {
-    if (window.confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
+    if (window.confirm("Bạn có chắc chắn muốn xóa sản phẩm này?")) {
       try {
-        setUpdatingId(mediaId)
-        await dispatch(removeFromCart(mediaId)).unwrap()
-        toast.success('Đã xóa sản phẩm')
+        setUpdatingId(mediaId);
+        await dispatch(removeFromCart(mediaId)).unwrap();
+        toast.success("Đã xóa sản phẩm");
       } catch (error) {
-        toast.error('Không thể xóa sản phẩm')
+        toast.error("Không thể xóa sản phẩm");
       } finally {
-        setUpdatingId(null)
+        setUpdatingId(null);
       }
     }
-  }
+  };
 
   if (loading && items.length === 0) {
     return (
@@ -53,7 +57,7 @@ const Cart = () => {
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
         </div>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -67,7 +71,7 @@ const Cart = () => {
           </Link>
         </div>
       </div>
-    )
+    );
   }
 
   if (items.length === 0) {
@@ -76,7 +80,9 @@ const Cart = () => {
         <div className="max-w-2xl mx-auto text-center bg-white rounded-lg shadow-sm p-8">
           <ShoppingBag className="w-16 h-16 mx-auto text-gray-400 mb-4" />
           <h2 className="text-xl font-semibold mb-2">Giỏ hàng trống</h2>
-          <p className="text-gray-500 mb-6">Hãy thêm sản phẩm vào giỏ hàng của bạn</p>
+          <p className="text-gray-500 mb-6">
+            Hãy thêm sản phẩm vào giỏ hàng của bạn
+          </p>
           <Link
             to="/"
             className="inline-flex items-center bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700"
@@ -85,13 +91,15 @@ const Cart = () => {
           </Link>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-2xl font-bold mb-8">Giỏ hàng ({items.length} sản phẩm)</h1>
+        <h1 className="text-2xl font-bold mb-8">
+          Giỏ hàng ({items.length} sản phẩm)
+        </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Cart Items */}
@@ -109,12 +117,14 @@ const Cart = () => {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {items.map((item) => (
-                      <tr 
+                      <tr
                         key={item.mediaId}
-                        className={updatingId === item.mediaId ? 'opacity-50' : ''}
+                        className={
+                          updatingId === item.mediaId ? "opacity-50" : ""
+                        }
                       >
                         <td className="py-4 px-6">
-                          <Link 
+                          <Link
                             to={`/product/${item.mediaId}`}
                             className="hover:text-blue-600"
                           >
@@ -129,10 +139,12 @@ const Cart = () => {
                             <div className="flex items-center border rounded">
                               <button
                                 className="px-3 py-1 hover:bg-gray-100"
-                                onClick={() => handleUpdateQuantity(
-                                  item.mediaId,
-                                  item.quantity - 1
-                                )}
+                                onClick={() =>
+                                  handleUpdateQuantity(
+                                    item.mediaId,
+                                    item.quantity - 1
+                                  )
+                                }
                                 disabled={updatingId === item.mediaId}
                               >
                                 -
@@ -141,19 +153,23 @@ const Cart = () => {
                                 type="number"
                                 min="1"
                                 value={item.quantity}
-                                onChange={(e) => handleUpdateQuantity(
-                                  item.mediaId,
-                                  Number(e.target.value)
-                                )}
+                                onChange={(e) =>
+                                  handleUpdateQuantity(
+                                    item.mediaId,
+                                    Number(e.target.value)
+                                  )
+                                }
                                 className="w-14 text-center py-1"
                                 disabled={updatingId === item.mediaId}
                               />
                               <button
                                 className="px-3 py-1 hover:bg-gray-100"
-                                onClick={() => handleUpdateQuantity(
-                                  item.mediaId,
-                                  item.quantity + 1
-                                )}
+                                onClick={() =>
+                                  handleUpdateQuantity(
+                                    item.mediaId,
+                                    item.quantity + 1
+                                  )
+                                }
                                 disabled={updatingId === item.mediaId}
                               >
                                 +
@@ -185,7 +201,7 @@ const Cart = () => {
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-sm p-6 sticky top-4">
               <h3 className="text-lg font-bold mb-4">Tổng tiền giỏ hàng</h3>
-              
+
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between text-gray-600">
                   <span>Tạm tính</span>
@@ -193,7 +209,7 @@ const Cart = () => {
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Phí vận chuyển</span>
-                  <span>{total >= 249000 ? 'Miễn phí' : '30.000₫'}</span>
+                  <span>{total >= 249000 ? "Miễn phí" : "30.000₫"}</span>
                 </div>
               </div>
 
@@ -201,18 +217,17 @@ const Cart = () => {
                 <div className="flex justify-between items-end">
                   <div>
                     <span className="text-gray-600">Tổng cộng</span>
-                    <p className="text-xs text-gray-500">
-                      (Đã bao gồm VAT)
-                    </p>
+                    <p className="text-xs text-gray-500">(Đã bao gồm VAT)</p>
                   </div>
                   <span className="text-2xl font-bold text-red-600">
-                    {(total >= 249000 ? total : total + 30000).toLocaleString()}₫
+                    {(total >= 249000 ? total : total + 30000).toLocaleString()}
+                    ₫
                   </span>
                 </div>
               </div>
 
               <button
-                onClick={() => navigate('/checkout')}
+                onClick={() => navigate("/checkout")}
                 className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 mb-4"
               >
                 Tiến hành thanh toán
@@ -229,7 +244,7 @@ const Cart = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Cart
+export default Cart;
