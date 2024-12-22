@@ -3,8 +3,6 @@ import { useDispatch, useSelector } from "react-redux"
 import { AppDispatch, RootState } from "@/store"
 import { fetchOrders } from "@/store/orderSlice"
 import { Link } from "react-router-dom"
-import { paymentService } from "@/services/payment"
-import { toast } from "react-toastify"
 import { PaymentMethodModal } from "./PaymentMethodCard"
 
 const Orders = () => {
