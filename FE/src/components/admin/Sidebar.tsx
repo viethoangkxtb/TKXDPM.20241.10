@@ -13,7 +13,7 @@ export const Sidebar = () => {
   const isActive = (path: string) => {
     return location.pathname.startsWith(path);
   };
-
+  // note để lấy commit thôi
   const menuItems = [
     { path: "/admin", icon: HomeIcon, label: "Dashboard" },
     { path: "/admin/products", icon: BookOpenIcon, label: "Sản phẩm" },
