@@ -17,10 +17,12 @@ import {
 import { Menu, Transition } from '@headlessui/react'
 
 // Custom hook for debounce
+
 function useDebounce<T>(value: T, delay: number): T {
  const [debouncedValue, setDebouncedValue] = useState<T>(value)
 
  useEffect(() => {
+
    const timer = setTimeout(() => {
      setDebouncedValue(value)
    }, delay)
@@ -28,6 +30,7 @@ function useDebounce<T>(value: T, delay: number): T {
    return () => {
      clearTimeout(timer)
    }
+   
  }, [value, delay])
 
  return debouncedValue
