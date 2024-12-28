@@ -5,8 +5,10 @@ import { AppDispatch, RootState } from '@/store'
 import { fetchDashboardStats } from '@/store/adminSlice'
 
 export const Dashboard = () => {
+
   const navigate = useNavigate()
   const dispatch = useDispatch<AppDispatch>()
+  
   const { user } = useSelector((state: RootState) => state.auth)
   const { dashboardStats, loading, error } = useSelector((state: RootState) => state.admin)
 
