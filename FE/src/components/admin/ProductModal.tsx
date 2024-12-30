@@ -31,6 +31,7 @@ export const ProductModal = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Xử lý thêm/sửa sản phẩm sau
+    // note để thêm commit thôi
     onClose();
   };
 

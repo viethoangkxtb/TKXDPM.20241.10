@@ -9,6 +9,7 @@ interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ title, description, price, onAddToCart }) => {
+
   return (
     <div className="product-card">
       <h3>{title}</h3>
@@ -19,6 +20,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ title, description, price, on
       </button>
     </div>
   );
+  
 };
 
 export default ProductCard;
