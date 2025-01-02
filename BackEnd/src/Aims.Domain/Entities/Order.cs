@@ -69,7 +69,7 @@ namespace Aims.Domain.Entities
         public bool CanBeCancelled()
         {
             // Orders can only be cancelled if they are in Created status
-            return Status == "Created";
+            return Status != "Paid";
         }
         public void Cancel()
         {

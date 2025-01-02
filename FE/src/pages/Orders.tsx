@@ -2,14 +2,27 @@ import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { AppDispatch, RootState } from "@/store"
 import { fetchOrders } from "@/store/orderSlice"
-import { Link } from "react-router-dom"
+import { Link, useParams, useSearchParams } from "react-router-dom"
 import { PaymentMethodModal } from "./PaymentMethodCard"
+import { Alert } from "@/components/ui/alert"
 
 const Orders = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { orders, loading, error } = useSelector((state: RootState) => state.orders)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   const [selectedOrderId, setSelectedOrderId] = useState<string>("")
+  const [searchParams] = useSearchParams()
+  const { orderId } = useParams()
+  const cancelled = searchParams.get('cancelled')
+  const [showNotification, setShowNotification] = useState(!!cancelled)
+  useEffect(() => {
+    if (cancelled) {
+      const timer = setTimeout(() => {
+        setShowNotification(false)
+      }, 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [cancelled])
 
   useEffect(() => {
     dispatch(fetchOrders())
@@ -75,6 +88,18 @@ const Orders = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
+       {/* Cancellation Notification */}
+       {showNotification && orderId && (
+        <Alert 
+          variant={cancelled === 'true' ? 'default' : 'destructive'}
+          className="mb-6"
+        >
+          {cancelled === 'true' 
+            ? `Hủy đơn hàng ${orderId} thành công`
+            : `Hủy đơn hàng ${orderId} thất bại`
+          }
+        </Alert>
+      )}
       <h1 className="text-2xl font-bold mb-8">Đơn hàng của tôi</h1>
 
       {orders.length === 0 ? (
