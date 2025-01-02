@@ -29,10 +29,5 @@ namespace Aims.Domain.Entities
             PaymentTransaction = new PaymentTransaction();
         }
 
-        public void AddPaymentTransaction(PaymentTransaction transaction)
-        {
-            PaymentTransaction= transaction;
-            UpdatedAt = DateTime.UtcNow;
-        }
     }
 }

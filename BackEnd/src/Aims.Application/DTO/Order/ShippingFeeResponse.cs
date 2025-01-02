@@ -12,6 +12,8 @@ namespace Aims.Application.DTO.Order
         public decimal TotalWeight { get; init; }
         public bool CanRushShip { get; init; }
         public decimal SubTotal { get; init; }
+        public decimal VAT { get; init; }
         public decimal Total { get; init; }
+
     }
 }

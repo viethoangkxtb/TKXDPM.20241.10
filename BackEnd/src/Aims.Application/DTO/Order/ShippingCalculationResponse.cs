@@ -9,6 +9,9 @@ namespace Aims.Application.DTO.Order
     public record ShippingCalculationResponse(
         decimal ShippingFee,
         decimal TotalWeight,
-        bool CanRushShip
+        bool CanRushShip,
+        decimal SubTotal,
+        decimal VAT,  // VAT only on products
+        decimal Total // SubTotal + VAT + ShippingFee
     );
 }

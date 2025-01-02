@@ -34,22 +34,5 @@ namespace Aims.Domain.Entities
             Price = price;
         }
 
-        public void UpdateQuantity(int quantity)
-        {
-            if (quantity <= 0)
-                throw new DomainException("Quantity must be greater than 0");
-
-            Quantity = quantity;
-            UpdatedAt = DateTime.UtcNow;
-        }
-
-        public void UpdatePrice(decimal price)
-        {
-            if (price < 0)
-                throw new DomainException("Price cannot be negative");
-
-            Price = price;
-            UpdatedAt = DateTime.UtcNow;
-        }
     }
 }

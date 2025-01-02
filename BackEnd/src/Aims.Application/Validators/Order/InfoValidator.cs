@@ -45,5 +45,6 @@ namespace Aims.Application.Validators.Order
 
             return name.All(c => char.IsLetter(c) || char.IsWhiteSpace(c));
         }
+
     }
 }

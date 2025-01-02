@@ -22,14 +22,7 @@ namespace Aims.Domain.Entities
             Status = "Pending";
         }
 
-        //public PaymentTransaction(Invoice invoice, CreditCard creditCard)
-        //{
-        //    InvoiceId = invoice.Id;
-        //    Invoice = invoice;
-        //    CreditCardId = creditCard.Id;
-        //    CreditCard = creditCard;
-        //    Status = "Pending";
-        //}
+
 
         public void UpdateStatus(string status)
         {

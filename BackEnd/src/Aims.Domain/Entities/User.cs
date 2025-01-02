@@ -60,11 +60,6 @@ namespace Aims.Domain.Entities
             Cart = new Cart(Id);
         }
 
-        public void AddOrder(Order order)
-        {
-            _orders.Add(order);
-            UpdatedAt = DateTime.UtcNow;
-        }
 
         public void UpdateProfile(string name, string email)
         {

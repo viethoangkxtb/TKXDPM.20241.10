@@ -22,6 +22,7 @@ namespace Aims.Application.Services.Shipping
         private const decimal FREE_SHIPPING_THRESHOLD = 100000;
         private const decimal HANOI_HCMC_WEIGHT_LIMIT = 3.0m; // kg
         private const decimal OTHER_PROVINCE_WEIGHT_LIMIT = 0.5m; // kg
+        private const decimal VAT_RATE = 0.1m;
         public ShippingService(
             IApplicationDbContext context,
             ILogger<ShippingService> logger)
@@ -42,13 +43,25 @@ namespace Aims.Application.Services.Shipping
 
                 var maxTotalWeight = GetHeaviestItemTotalWeight(mediaItems, request.Items);
                 var canRushShip = CanRushShip(mediaItems, request.Province);
-                var totalOrderValue = CalculateTotalOrderValue(request.Items, mediaItems);
+
+                // Calculate product subtotal
+                decimal subtotal = 0;
+                foreach (var item in request.Items)
+                {
+                    var media = mediaItems.First(m => m.Id == item.MediaId);
+                    subtotal += media.Price * item.Quantity;
+                }
+
+                // Calculate VAT (only on products)
+                var vat = subtotal * VAT_RATE;
+
+                //var totalOrderValue = CalculateTotalOrderValue(request.Items, mediaItems);
 
                 // Calculate regular shipping fee
                 var shippingFee = CalculateBaseShippingFee(request.Province, maxTotalWeight);
 
                 // Apply free shipping if eligible (not for rush delivery)
-                if (!request.IsRushShipping && IsEligibleForFreeShipping(totalOrderValue))
+                if (!request.IsRushShipping && IsEligibleForFreeShipping(subtotal))
                 {
                     shippingFee = Math.Max(0, shippingFee - MAX_FREE_SHIPPING);
                 }
@@ -56,13 +69,22 @@ namespace Aims.Application.Services.Shipping
                 // Add rush delivery fee if applicable
                 if (request.IsRushShipping && canRushShip)
                 {
-                    shippingFee += CalculateRushDeliveryFee(request.Items.Count);
+                    // Only add rush fee for items that can be rush shipped
+                    var rushItemCount = request.Items.Count(item =>
+                        mediaItems.First(m => m.Id == item.MediaId).IsCanRushShip);
+                    shippingFee += CalculateRushDeliveryFee(rushItemCount);
                 }
+
+                // Total = Subtotal + VAT + ShippingFee
+                var total = subtotal + vat + shippingFee;
 
                 return new ShippingCalculationResponse(
                     ShippingFee: shippingFee,
                     TotalWeight: maxTotalWeight,
-                    CanRushShip: canRushShip
+                    CanRushShip: canRushShip,
+                    SubTotal: subtotal,
+                    VAT: vat,
+                    Total: total
                 );
             }
             catch (Exception ex)
@@ -80,7 +102,7 @@ namespace Aims.Application.Services.Shipping
         private bool CanRushShip(List<Domain.Entities.Media> mediaItems, string province)
         {
             // Only available in Hanoi and all items must support rush shipping
-            return IsHanoiInnerCity(province) && mediaItems.All(m => m.IsCanRushShip);
+            return IsHanoiInnerCity(province) && mediaItems.Any(m => m.IsCanRushShip);
         }
 
 
@@ -131,14 +153,6 @@ namespace Aims.Application.Services.Shipping
             return orderValue >= FREE_SHIPPING_THRESHOLD;
         }
 
-        private decimal CalculateTotalOrderValue(List<OrderItemDto> items, List<Domain.Entities.Media> mediaItems)
-        {
-            return items.Sum(item =>
-            {
-                var media = mediaItems.First(m => m.Id == item.MediaId);
-                return media.Price * item.Quantity;
-            });
-        }
 
         private bool IsHanoiOrHCMInnerCity(string province)
         {
