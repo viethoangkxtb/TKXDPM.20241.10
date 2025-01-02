@@ -555,7 +555,7 @@ const Checkout = () => {
                 <div className="flex justify-between font-bold text-lg">
                   <span>Tổng cộng</span>
                   <span className="text-red-600">
-                    {(total + shippingFee).toLocaleString()}₫
+                    {(total*1.1 + shippingFee).toLocaleString()}₫
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 mt-2 text-right">
@@ -564,10 +564,10 @@ const Checkout = () => {
               </div>
 
               {/* Free Shipping Notice */}
-              {total < 249000 && (
+              {total < 100000 && (
                 <div className="mt-4 p-3 bg-blue-50 rounded-lg">
                   <p className="text-sm text-blue-600">
-                    Mua thêm {(249000 - total).toLocaleString()}₫ để được miễn
+                    Mua thêm {(100000 - total).toLocaleString()}₫ để được miễn
                     phí vận chuyển
                   </p>
                 </div>
