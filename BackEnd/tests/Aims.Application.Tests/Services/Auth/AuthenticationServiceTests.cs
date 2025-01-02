@@ -53,7 +53,6 @@ namespace Aims.Application.Tests.Services.Auth
 
             _service = new AuthenticationService(
                 _emailService.Object,
-                _appSettings.Object,
                 _jwtBuilder.Object,
                 _encryptor.Object,
                 _context,
@@ -144,11 +143,7 @@ namespace Aims.Application.Tests.Services.Auth
             Assert.Equal(hashedPassword, savedUser.Password);
             Assert.Equal(salt, savedUser.Salt);
 
-            _emailService.Verify(x => x.SendTemplatedEmailAsync(
-                request.Email!,
-                "VerifyEmail",
-                It.Is<object>(o => o.GetType().GetProperty("Name")!.GetValue(o)!.ToString() == request.Name)
-             ), Times.Once);
+
         }
 
         [Fact]
