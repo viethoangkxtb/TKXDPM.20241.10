@@ -7,6 +7,7 @@ const PaymentResult = () => {
   const isSuccess = status === 'success'
 
   return (
+    
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-lg mx-auto text-center">
         <div className={`text-6xl mb-4 ${isSuccess ? 'text-green-500' : 'text-red-500'}`}>
