@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Net.WebRequestMethods;
 
 namespace Aims.Application.Services.Order
 {
@@ -164,11 +165,11 @@ namespace Aims.Application.Services.Order
                 var cancellationUrl = "";
                 if (order.UserId.HasValue)
                 {
-                    cancellationUrl = $"{_configuration["AppSettings:AppUrl"]}/api/v1/Order/cancel?orderId={order.Id}&userId={order.UserId}";
+                    cancellationUrl = $"https://aims.maiminhhoang.id.vn/api/v1/PlaceOrder/cancel?orderId={order.Id}&userId={order.UserId}";
                 }
                 else
                 {
-                    cancellationUrl = $"{_configuration["AppSettings:AppUrl"]}/api/v1/Order/cancel?orderId={order.Id}&sessionId={order.SessionId}";
+                    cancellationUrl = $"https://aims.maiminhhoang.id.vn/api/v1/PlaceOrder/cancel?orderId={order.Id}&sessionId={order.SessionId}";
                 }
 
                 // Build the HTML table for order items
