@@ -19,7 +19,7 @@ const Orders = () => {
     if (cancelled) {
       const timer = setTimeout(() => {
         setShowNotification(false)
-      }, 5000)
+      }, 4000)
       return () => clearTimeout(timer)
     }
   }, [cancelled])

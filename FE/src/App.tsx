@@ -94,6 +94,11 @@ function App() {
               <Orders />
             </Suspense>
           } />
+          <Route path="orders/:id" element={
+            <Suspense fallback={<LoadingFallback />}>
+              <Orders />
+            </Suspense>
+          } />
           <Route path="wishlist" element={
             <Suspense fallback={<LoadingFallback />}>
               <Wishlist />
