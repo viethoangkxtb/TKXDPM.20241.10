@@ -156,12 +156,12 @@ namespace Aims.Api.Controllers
             catch (DomainException ex)
             {
                 _logger.LogWarning(ex, "Failed to cancel order {OrderId}", orderId);
-                return Redirect($"https://tkxdpm-btl.vercel.app/error?message={Uri.EscapeDataString(ex.Message)}");
+                return Redirect($"https://tkxdpm-btl.vercel.app/orders/{orderId}?cancelled=false");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error cancelling order {OrderId}", orderId);
-                return Redirect($"https://tkxdpm-btl.vercel.app/error?message=An unexpected error occurred");
+                return Redirect($"https://tkxdpm-btl.vercel.app/orders/{orderId}?cancelled=false");
             }
         }
 
