@@ -9,5 +9,7 @@ export const paymentService = {
   handleCallback: (callbackData: Record<string, string>) =>
     api.get<ApiResponse<void>>('/payment/callback', { params: callbackData }),
   getOrders: () =>
-    api.get<ApiResponse<Order[]>>('/payment/orders')
+    api.get<ApiResponse<Order[]>>('/payment/orders'),
+  cancelOrder: (orderId: string) =>
+    api.get<ApiResponse<void>>(`/placeOrder/cancel?orderId=${orderId}`)
 }
