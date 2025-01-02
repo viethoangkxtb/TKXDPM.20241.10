@@ -23,7 +23,8 @@ namespace Aims.Application.Validators.Order
               .Must(info => info.ContainsKey("district") && !string.IsNullOrWhiteSpace(info["district"]))
               .WithMessage("District is required")
               .Must(info => info.ContainsKey("province") && !string.IsNullOrWhiteSpace(info["province"]))
-              .WithMessage("Province is required");
+              .WithMessage("Province is required")
+              .WithMessage("Valid email is required for guest checkout");
 
             RuleFor(x => $"{x.DeliveryInfo["village"]}{x.DeliveryInfo["province"]}{x.DeliveryInfo["district"]}")
                 .Must(InfoValidator.BeValidAddress).WithMessage("Address can only contain letters, numbers, spaces, and slashes.")

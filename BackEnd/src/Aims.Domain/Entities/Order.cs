@@ -66,22 +66,42 @@ namespace Aims.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public void RemoveOrderItem(Guid mediaId)
+        public bool CanBeCancelled()
         {
-            var item = _orderItems.FirstOrDefault(x => x.MediaId == mediaId);
-            if (item != null)
-            {
-                _orderItems.Remove(item);
-                UpdatedAt = DateTime.UtcNow;
-            }
+            // Orders can only be cancelled if they are in Created status
+            return Status == "Created";
+        }
+        public void Cancel()
+        {
+            if (!CanBeCancelled())
+                throw new DomainException("Order cannot be cancelled");
+
+            Status = "Cancelled";
+            UpdatedAt = DateTime.UtcNow;
         }
 
-        public void CreateInvoice()
+        public void RestoreInventory()
+        {
+            foreach (var item in OrderItems)
+            {
+                item.Media.SetInventoryQuantity(item.Media.InventoryQuantity + item.Quantity);
+            }
+        }
+        public void CreateInvoice(decimal total = 10000)
         {
             if (Invoice != null)
                 throw new DomainException("Invoice already exists");
 
-            decimal totalAmount = _orderItems.Sum(item => item.Price * item.Quantity) + ShippingFee;
+
+            decimal totalAmount = 0;
+            if (total>1)
+            {
+                totalAmount = total;
+            }
+            else
+            {
+                totalAmount = _orderItems.Sum(item => item.Price * item.Quantity)*1.1m + ShippingFee ;
+            }
             Invoice = new Invoice(this, totalAmount);
             UpdatedAt = DateTime.UtcNow;
         }
@@ -101,9 +121,6 @@ namespace Aims.Domain.Entities
                 deliveryInfo.ContainsKey(field) && !string.IsNullOrWhiteSpace(deliveryInfo[field]));
         }
 
-        public bool CanRushShip()
-        {
-            return OrderItems.Any(item => item.Media.IsCanRushShip);
-        }
+
     }
 }

@@ -32,14 +32,7 @@ namespace Aims.Domain.Entities
             IsCanRushShip = isCanRushShip;
             Weight = weight;
         }
-        public virtual void SetPrice(decimal price)
-        {
-            if (price < 0)
-                throw new InvalidOperationException("Price cannot be negative");
 
-            Price = price;
-            UpdatedAt = DateTime.UtcNow;
-        }
         public virtual void SetInventoryQuantity(int quantity)
         {
             if (quantity < 0)
@@ -48,19 +41,8 @@ namespace Aims.Domain.Entities
             InventoryQuantity = quantity;
             UpdatedAt = DateTime.UtcNow;
         }
-        public virtual void SetRushShipStatus(bool canRushShip)
-        {
-            IsCanRushShip = canRushShip;
-            UpdatedAt = DateTime.UtcNow;
-        }
 
-        public virtual void SetWeight(decimal weight)
-        {
-            if (weight < 0)
-                throw new InvalidOperationException("Weight cannot be negative");
-            Weight = weight;
-            UpdatedAt = DateTime.UtcNow;
-        }
+
     }
 
 }

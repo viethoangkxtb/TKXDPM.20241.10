@@ -12,5 +12,7 @@ namespace Aims.Application.Services.Order
         Task<IEnumerable<OrderDto>> ListOrders(Guid? userId = null, string? sessionId = null);
         Task SendOrderConfirmationEmail(Aims.Domain.Entities.Order order, List<Aims.Domain.Entities.Media> mediaItems);
         Task SendPaymentSuccessEmail(Aims.Domain.Entities.Order order, List<Aims.Domain.Entities.Media> mediaItems);
+        Task<bool> CancelOrder(Guid orderId, Guid? userId = null, string? sessionId = null);
+        Task<OrderDto> CreateOrder(PlaceOrderRequest request, Guid? userId, string sessionId);
     }
 }
