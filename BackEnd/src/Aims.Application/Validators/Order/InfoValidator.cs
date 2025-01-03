@@ -18,7 +18,7 @@ namespace Aims.Application.Validators.Order
 
         public static bool BeValidPhoneNumber(string phoneNumber)
         {
-            if (string.IsNullOrWhiteSpace(phoneNumber) || phoneNumber.Length != 10)
+            if (string.IsNullOrWhiteSpace(phoneNumber))
                 return false;
 
             if (!phoneNumber.StartsWith("0"))
@@ -35,7 +35,7 @@ namespace Aims.Application.Validators.Order
             phoneNumber = phoneNumber.Replace(".", "").Replace("-", "").Replace("/", "");
 
             // Check if remaining string contains only numbers
-            return phoneNumber.All(char.IsDigit);
+            return phoneNumber.All(char.IsDigit) && phoneNumber.Length ==10;
         }
 
         public static bool BeValidName(string name)
