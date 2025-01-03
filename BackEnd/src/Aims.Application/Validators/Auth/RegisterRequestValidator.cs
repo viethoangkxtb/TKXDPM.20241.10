@@ -18,8 +18,8 @@ namespace Aims.Application.Validators.Auth
                 .Matches("^[a-zA-Z0-9._-]+$");
 
             RuleFor(x => x.Password)
-                .NotEmpty()
-                .MinimumLength(6)
+                .NotEmpty().WithMessage("Password must not be empty")
+                .MinimumLength(6).WithMessage("Password must be at least 6 characters")
                 .Matches("[A-Z]").WithMessage("Password must contain uppercase letter")
                 .Matches("[0-9]").WithMessage("Password must contain number");
 
