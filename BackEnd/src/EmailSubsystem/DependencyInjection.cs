@@ -8,6 +8,7 @@ namespace EmailSubsystem
 {
     public static class DependencyInjection
     {
+
         public static IServiceCollection AddEmailServices(
             this IServiceCollection services,
             IConfiguration configuration)
@@ -20,5 +21,6 @@ namespace EmailSubsystem
             services.AddScoped<IEmailService, SmtpEmailService>();
             return services;
         }
+        
     }
 }
