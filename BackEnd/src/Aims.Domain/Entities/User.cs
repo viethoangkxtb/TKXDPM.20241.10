@@ -7,35 +7,44 @@ using System.Threading.Tasks;
 
 namespace Aims.Domain.Entities
 {
-    //Add-Migration InitialCreate -OutputDir Data/Migrations -Project Aims.Infrastructure -StartupProject Aims.Api
-
+    // Add-Migration InitialCreate -OutputDir Data/Migrations -Project Aims.Infrastructure -StartupProject Aims.Api
+    // Lớp User đại diện cho người dùng trong hệ thống, kế thừa từ EntityBase
     public class User : EntityBase
     {
+        // Tên đăng nhập của người dùng
         public string Username { get; private set; }
+
+        // Mật khẩu được lưu trữ dưới dạng băm
         public string Password { get; private set; }
+
+        // Salt dùng để băm mật khẩu
         public string Salt { get; private set; }
+
+        // Email của người dùng
         public string Email { get; private set; }
+
+        // Tên đầy đủ của người dùng
         public string Name { get; private set; }
+
+        // URL ảnh đại diện (có thể null)
         public string? Avatar { get; private set; }
+
+        // Vai trò của người dùng (ví dụ: Admin, User)
         public string Role { get; private set; }
+
+        // Giỏ hàng của người dùng
         public Cart Cart { get; private set; }
 
+        // Trạng thái khóa tài khoản
         public bool IsLocked { get; private set; }
 
-        public void Lock()
-        {
-            IsLocked = true;
-            UpdatedAt = DateTime.UtcNow;
-        }
-
-        public void Unlock()
-        {
-            IsLocked = false;
-            UpdatedAt = DateTime.UtcNow;
-        }
+        // Danh sách các đơn hàng của người dùng
         private readonly List<Order> _orders;
         public IReadOnlyCollection<Order> Orders => _orders.AsReadOnly();
-        private User() {
+
+        // Constructor mặc định private, khởi tạo các giá trị mặc định
+        private User()
+        {
             _orders = new List<Order>();
             Username = string.Empty;
             Password = string.Empty;
@@ -44,10 +53,10 @@ namespace Aims.Domain.Entities
             Name = string.Empty;
             Role = string.Empty;
             Avatar = null;
-            Role = string.Empty;
             Cart = new Cart(Id);
         }
 
+        // Constructor đầy đủ, khởi tạo đối tượng với các thông tin cần thiết
         public User(string username, string password, string salt, string email, string name, string role)
         : this()
         {
@@ -61,6 +70,7 @@ namespace Aims.Domain.Entities
         }
 
 
+        // Phương thức cập nhật thông tin cá nhân (tên và email)
         public void UpdateProfile(string name, string email)
         {
             Name = name;
@@ -68,12 +78,14 @@ namespace Aims.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
+        // Phương thức cập nhật ảnh đại diện
         public void UpdateAvatar(string avatarUrl)
         {
             Avatar = avatarUrl;
             UpdatedAt = DateTime.UtcNow;
         }
 
+        // Phương thức cập nhật mật khẩu (hashed password và salt mới)
         public void UpdatePassword(string hashedPassword, string salt)
         {
             Password = hashedPassword;
