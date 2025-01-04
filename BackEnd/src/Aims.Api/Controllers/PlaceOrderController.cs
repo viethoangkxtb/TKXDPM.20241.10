@@ -9,6 +9,7 @@ using Aims.Domain.Entities;
 using Azure.Core;
 using EmailSubsystem.Interfaces;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -88,7 +89,8 @@ namespace Aims.Api.Controllers
                     TotalWeight = shippingCalc.TotalWeight,
                     CanRushShip = shippingCalc.CanRushShip,
                     SubTotal = subtotal,
-                    Total = subtotal + shippingCalc.ShippingFee
+                    VAT = shippingCalc.VAT,
+                    Total = subtotal + shippingCalc.ShippingFee + shippingCalc.VAT
                 };
 
                 return Ok(new ApiResponse<ShippingFeeResponse>
@@ -125,7 +127,43 @@ namespace Aims.Api.Controllers
             }
         }
 
-       
+        [HttpGet("cancel")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CancelOrder(
+         [FromQuery] Guid orderId,
+         [FromQuery] Guid? userId = null,
+         [FromQuery] string? sessionId = null)
+        {
+            try
+            {
+                // If user is authenticated via token, use that userId instead
+                if (User.Identity?.IsAuthenticated == true)
+                {
+                    userId = Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
+                }
+
+                // If neither userId nor sessionId is provided in query params, try to get sessionId from header
+                if (!userId.HasValue && string.IsNullOrEmpty(sessionId))
+                {
+                    sessionId = Request.Headers["X-Session-Id"].ToString();
+                }
+
+                await _orderService.CancelOrder(orderId, userId, sessionId);
+
+                // Redirect to frontend success page
+                return Redirect($"https://tkxdpm-btl.vercel.app/orders/{orderId}?cancelled=true");
+            }
+            catch (DomainException ex)
+            {
+                _logger.LogWarning(ex, "Failed to cancel order {OrderId}", orderId);
+                return Redirect($"https://tkxdpm-btl.vercel.app/orders/{orderId}?cancelled=false");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error cancelling order {OrderId}", orderId);
+                return Redirect($"https://tkxdpm-btl.vercel.app/orders/{orderId}?cancelled=false");
+            }
+        }
 
         [HttpPost("standard")]
         public async Task<IActionResult> PlaceStandardOrder([FromBody] PlaceOrderRequest request)
@@ -152,7 +190,7 @@ namespace Aims.Api.Controllers
                 // Ensure isRushShipping is false for standard orders
                 request.DeliveryInfo["isRushShipping"] = "false";
 
-                var order = await CreateOrder(request, userId, sessionId);
+                var order = await _orderService.CreateOrder(request, userId, sessionId);
 
                 return Ok(new ApiResponse<OrderDto>
                 {
@@ -231,7 +269,7 @@ namespace Aims.Api.Controllers
                     });
                 }
 
-                var order = await CreateOrder(request, userId, sessionId);
+                var order = await _orderService.CreateOrder(request, userId, sessionId);
 
                 return Ok(new ApiResponse<OrderDto>
                 {
@@ -268,89 +306,6 @@ namespace Aims.Api.Controllers
             }
         }
 
-        private async Task<OrderDto> CreateOrder(PlaceOrderRequest request, Guid? userId, string? sessionId)
-        {
-            // Get user if authenticated
-            User? user = null;
-            if (userId.HasValue)
-            {
-                user = await _context.Users.FindAsync(userId.Value)
-                    ?? throw new DomainException("User not found");
-            }
-
-            // Calculate shipping fee
-            var shippingCalc = await _shippingService.CalculateShippingFee(new ShippingCalculationRequest(
-                Province: request.DeliveryInfo["province"],
-                District: request.DeliveryInfo["district"],
-                IsRushShipping: bool.Parse(request.DeliveryInfo["isRushShipping"]),
-                Items: request.Items.Select(i => new OrderItemDto(i.MediaId,"", "", i.Quantity, 0)).ToList()
-            ));
-
-            // Create order
-            var order = new Order(request.DeliveryInfo, shippingCalc.ShippingFee, user, sessionId);
-
-            // Get media items
-            var mediaIds = request.Items.Select(i => i.MediaId).ToList();
-            var mediaItems = await _context.Medias
-                .Where(m => mediaIds.Contains(m.Id))
-                .ToListAsync();
-
-            // Add order items
-            foreach (var item in request.Items)
-            {
-                var media = mediaItems.FirstOrDefault(m => m.Id == item.MediaId)
-                    ?? throw new DomainException($"Media {item.MediaId} not found");
-
-                if (media.InventoryQuantity < item.Quantity)
-                {
-                    throw new DomainException($"Not enough inventory for {media.Name}. Available: {media.InventoryQuantity}");
-                }
-
-                order.AddOrderItem(media, item.Quantity);
-
-                // Update inventory
-                media.SetInventoryQuantity(media.InventoryQuantity - item.Quantity);
-            }
-
-            // Create invoice
-            order.CreateInvoice();
-            var cart = await _context.Carts
-                   .Include(c => c.Items)
-                   .FirstOrDefaultAsync(c => (c.UserId != null && c.UserId == order.UserId) || (c.SessionId != null && c.SessionId == order.SessionId));
-            foreach (var item in order.OrderItems)
-            {
-                if (cart != null)
-                {
-                    var cartId = cart.Id;
-                    var cartItem = cart.Items.FirstOrDefault(i => i.MediaId == item.MediaId);
-                    if (cartItem != null)
-                    {
-                        _context.CartItems.Remove(cartItem);
-                    }
-
-                }
-            }
-            // Save changes
-            await _context.Orders.AddAsync(order);
-            await _context.SaveChangesAsync(CancellationToken.None);
-
-            // Send email notification if user is authenticated
-            // Send order confirmation email
-            await _orderService.SendOrderConfirmationEmail(order, mediaItems);
-            // Return order DTO
-            return new OrderDto(
-                order.Id,
-                order.Status,
-                order.CreatedAt,
-                order.Invoice!.Amount,
-                order.OrderItems.Select(item => new OrderItemDto(
-                    item.MediaId,
-                    mediaItems.First(m => m.Id == item.MediaId).ImageUrl,
-                    mediaItems.First(m => m.Id == item.MediaId).Name,
-                    item.Quantity,
-                    item.Price
-                )).ToList()
-            );
-        }
+ 
     }
 }

@@ -142,6 +142,10 @@ namespace EmailSubsystem.Services
                             <td style='padding: 12px; border: 1px solid #dee2e6;'>{SubTotal} vnd</td>
                         </tr>
                         <tr>
+                            <td colspan='4' style='text-align: right; padding: 12px; border: 1px solid #dee2e6;'><strong>VAT:</strong></td>
+                            <td style='padding: 12px; border: 1px solid #dee2e6;'>{VAT} vnd</td>
+                        </tr>
+                        <tr>
                             <td colspan='4' style='text-align: right; padding: 12px; border: 1px solid #dee2e6;'><strong>Shipping Fee:</strong></td>
                             <td style='padding: 12px; border: 1px solid #dee2e6;'>{ShippingFee} vnd</td>
                         </tr>
@@ -153,6 +157,7 @@ namespace EmailSubsystem.Services
                 </table>
 
                 <p>You can view your order details here: <a href='{OrderUrl}'>View Order Details</a></p>
+                <p>To cancel this order, click this link: <a style='color: red' href='{CancellationUrl}'> Cancel</a></p>
                 <p>Thank you for shopping with us!</p>"
                 },
                 ["PaymentSuccess"] = new EmailTemplate

@@ -7,6 +7,7 @@ interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function Alert({ className, variant = "default", ...props }: AlertProps) {
   return (
+
     <div
       role="alert"
       className={cn(
@@ -19,5 +20,6 @@ export function Alert({ className, variant = "default", ...props }: AlertProps) 
       )}
       {...props}
     />
+    
   )
 }

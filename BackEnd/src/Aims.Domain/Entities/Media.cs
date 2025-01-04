@@ -8,22 +8,39 @@ using System.Threading.Tasks;
 
 namespace Aims.Domain.Entities
 {
+    // Lớp Media đại diện cho các sản phẩm media chung, là lớp trừu tượng
     public abstract class Media : EntityBase
     {
+        // Tên của sản phẩm media
         public string Name { get; protected set; }
-        public string Author { get; protected set; }
-        //is can rush ship
-        //weight
-        public string PublisherName { get; protected set; }
-        public string ImageUrl { get; protected set; }
-        public int InventoryQuantity { get; protected set; }
-        public decimal Price { get; protected set; }
-        public bool IsCanRushShip { get; protected set; }
-        public decimal Weight { get; protected set; } // in kilograms
-        protected Media() { } // For EF Core
 
+        // Tác giả hoặc người tạo ra sản phẩm
+        public string Author { get; protected set; }
+
+        // Tên nhà xuất bản
+        public string PublisherName { get; protected set; }
+
+        // URL hình ảnh đại diện cho sản phẩm
+        public string ImageUrl { get; protected set; }
+
+        // Số lượng sản phẩm trong kho
+        public int InventoryQuantity { get; protected set; }
+
+        // Giá của sản phẩm
+        public decimal Price { get; protected set; }
+
+        // Trạng thái có thể giao hàng nhanh hay không
+        public bool IsCanRushShip { get; protected set; }
+        // Trọng lượng của sản phẩm (tính bằng kg)
+        public decimal Weight { get; protected set; }
+
+        // Constructor mặc định, cần thiết cho Entity Framework Core
+        protected Media() { }
+
+        // Constructor đầy đủ, yêu cầu các tham số cơ bản cho một sản phẩm media
         protected Media(string name, string author, string publisherName, string imageUrl, decimal price, bool isCanRushShip, decimal weight)
         {
+            // Gán các giá trị được cung cấp vào thuộc tính tương ứng
             Name = name;
             Author = author;
             PublisherName = publisherName;
@@ -32,35 +49,21 @@ namespace Aims.Domain.Entities
             IsCanRushShip = isCanRushShip;
             Weight = weight;
         }
-        public virtual void SetPrice(decimal price)
-        {
-            if (price < 0)
-                throw new InvalidOperationException("Price cannot be negative");
 
-            Price = price;
-            UpdatedAt = DateTime.UtcNow;
-        }
         public virtual void SetInventoryQuantity(int quantity)
         {
+            // Kiểm tra số lượng không được âm
             if (quantity < 0)
                 throw new InvalidOperationException("Quantity cannot be negative");
 
+            // Gán giá trị mới cho thuộc tính InventoryQuantity
             InventoryQuantity = quantity;
-            UpdatedAt = DateTime.UtcNow;
-        }
-        public virtual void SetRushShipStatus(bool canRushShip)
-        {
-            IsCanRushShip = canRushShip;
+
+            // Cập nhật thời gian chỉnh sửa gần nhất
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public virtual void SetWeight(decimal weight)
-        {
-            if (weight < 0)
-                throw new InvalidOperationException("Weight cannot be negative");
-            Weight = weight;
-            UpdatedAt = DateTime.UtcNow;
-        }
+
     }
 
 }

@@ -27,7 +27,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aims.Api.Tests", "tests\Aim
 EndProject
 Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{D3FF2A61-0634-406A-8F65-147577C68CCA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmailSubsystem", "src\EmailSubsystem\EmailSubsystem.csproj", "{9636EA5D-B19D-4325-8C7A-F5DFC81C3DC7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EmailSubsystem", "src\EmailSubsystem\EmailSubsystem.csproj", "{9636EA5D-B19D-4325-8C7A-F5DFC81C3DC7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Aims.Subsytem.Tests", "tests\Aims.Subsytem.Tests\Aims.Subsytem.Tests.csproj", "{2FACA129-2D31-4E2D-9552-E083F1C2770D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -79,6 +81,10 @@ Global
 		{9636EA5D-B19D-4325-8C7A-F5DFC81C3DC7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9636EA5D-B19D-4325-8C7A-F5DFC81C3DC7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9636EA5D-B19D-4325-8C7A-F5DFC81C3DC7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FACA129-2D31-4E2D-9552-E083F1C2770D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FACA129-2D31-4E2D-9552-E083F1C2770D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FACA129-2D31-4E2D-9552-E083F1C2770D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FACA129-2D31-4E2D-9552-E083F1C2770D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -94,6 +100,7 @@ Global
 		{7D5ECB10-FC5C-4B57-840D-444D5895B8C3} = {BFD5DDFC-1F4B-4493-97AA-A77386F38964}
 		{3FB30228-FC43-4441-879C-A375699EE2EE} = {BFD5DDFC-1F4B-4493-97AA-A77386F38964}
 		{9636EA5D-B19D-4325-8C7A-F5DFC81C3DC7} = {21FC3B15-E4B6-421D-A446-554501C6BC2D}
+		{2FACA129-2D31-4E2D-9552-E083F1C2770D} = {BFD5DDFC-1F4B-4493-97AA-A77386F38964}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {249ED21D-4240-444F-A92C-CAC9B9798318}

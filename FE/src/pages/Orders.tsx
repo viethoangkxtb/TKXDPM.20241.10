@@ -2,14 +2,37 @@ import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { AppDispatch, RootState } from "@/store"
 import { fetchOrders } from "@/store/orderSlice"
-import { Link } from "react-router-dom"
+import { Link, useParams, useSearchParams } from "react-router-dom"
 import { PaymentMethodModal } from "./PaymentMethodCard"
+import { toast } from "react-toastify"
+import { Button } from "@headlessui/react"
+import { paymentService } from "@/services/payment"
 
 const Orders = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { orders, loading, error } = useSelector((state: RootState) => state.orders)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   const [selectedOrderId, setSelectedOrderId] = useState<string>("")
+  const [searchParams] = useSearchParams()
+  const { orderId } = useParams()
+  const cancelled = searchParams.get('cancelled')
+  const [showNotification, setShowNotification] = useState(!!cancelled)
+  useEffect(() => {
+    if (cancelled) {
+      console.log('cancelled', cancelled) 
+      console.log('orderId', orderId)
+      if(cancelled === 'true') {
+        toast.success(`Hủy đơn hàng ${orderId} thành công`)
+      } else {
+        toast.error(`Hủy đơn hàng ${orderId} thất bại`)
+      }
+      console.log('showNotification', showNotification)
+      const timer = setTimeout(() => {
+        setShowNotification(false)
+      }, 4000)
+      return () => clearTimeout(timer)
+    }
+  }, [cancelled])
 
   useEffect(() => {
     dispatch(fetchOrders())
@@ -49,7 +72,15 @@ const Orders = () => {
         return status
     }
   }
-
+  const handleCancel = async (orderId: string) => {
+    try {
+      paymentService.cancelOrder(orderId).then(() => {
+        window.location.href = `/orders/${orderId}?cancelled=true`
+      })
+    } catch (error) {
+      console.error('Error cancelling order:', error)
+    }
+  }
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-8">
@@ -142,13 +173,14 @@ const Orders = () => {
                 ))}
               </div>
 
-              <div className="mt-4 flex justify-end gap-4">
-                <Link
-                  to={`/orders/${order.id}`}
-                  className="btn btn-secondary"
-                >
-                  Xem chi tiết
-                </Link>
+              <div className="mt-4 flex sm:flex-row flex-col justify-end gap-4">
+                {
+                  order.status !== 'Paid' && order.status!=='Cancelled' &&
+                  <Button className="btn bg-red-500 hover:bg-red-700 text-white" onClick={() => handleCancel(order.id)}>
+                    Hủy đơn hàng
+                  </Button>
+                }
+                
                 {order.status !== 'Paid' ? (
                   <button 
                      onClick={() => handlePaymentClick(order.id)}

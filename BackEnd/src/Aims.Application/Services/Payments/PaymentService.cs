@@ -7,6 +7,7 @@ using EmailSubsystem.Interfaces;
 using EmailSubsystem.Templates;
 using InterbankSubsystem.Interfaces;
 using InterbankSubsystem.Momo;
+using InterbankSubsystem.PayOS;
 using InterbankSubsystem.Paypal;
 using InterbankSubsystem.VNPay;
 using Microsoft.EntityFrameworkCore;
@@ -171,6 +172,7 @@ namespace Aims.Application.Services.Payments
                 "momo" => _serviceProvider.GetRequiredService<MomoGateway>(),
                 "vnpay" => _serviceProvider.GetRequiredService<VnPayGateway>(),
                 "paypal" => _serviceProvider.GetRequiredService<PayPalGateway>(),
+                "payos" => _serviceProvider.GetRequiredService<PayOSGateway>(),
                 _ => throw new PaymentException($"Payment provider {provider} not configured")
             };
         }
@@ -191,6 +193,11 @@ namespace Aims.Application.Services.Payments
             {
                 _logger.LogInformation("Identified as PayPal callback");
                 return _serviceProvider.GetRequiredService<PayPalGateway>();
+            }
+            else if (callbackData.ContainsKey("code") && callbackData.ContainsKey("orderCode"))
+            {
+                _logger.LogInformation("Identified as PayPal callback");
+                return _serviceProvider.GetRequiredService<PayOSGateway>();
             }
             throw new PaymentException("Unknown payment gateway");
         }

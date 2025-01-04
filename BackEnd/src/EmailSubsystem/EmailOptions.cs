@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace EmailSubsystem
 {
+    // Lớp chứa các tùy chọn cấu hình cho việc gửi email
     public class EmailOptions
     {
         public string Host { get; set; } = string.Empty;

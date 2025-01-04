@@ -12,6 +12,7 @@ interface PaginationProps {
     const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
     
     return (
+
       <nav className="flex justify-center">
         <ul className="flex space-x-2">
           {pages.map((page) => (
@@ -30,5 +31,6 @@ interface PaginationProps {
           ))}
         </ul>
       </nav>
+      
     )
   }
