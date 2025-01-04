@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Aims.Application.Jwt;
+using Aims.Infrastructure.BackgroundServices;
 
 
 namespace Aims.Infrastructure
@@ -18,6 +19,7 @@ namespace Aims.Infrastructure
             services.AddTransient<IEncryptor, Encryptor>();
             //services.AddJwt(configuration);
             services.AddJwtAuthentication(configuration);
+            services.AddOrderCleanupService();
 
             services.AddDbContext<ApplicationDbContext>((sp, options) =>
             {

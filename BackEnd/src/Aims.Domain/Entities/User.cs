@@ -69,7 +69,16 @@ namespace Aims.Domain.Entities
             Cart = new Cart(Id);
         }
 
-
+        public void Lock()
+        {
+            IsLocked = true;
+            UpdatedAt = DateTime.UtcNow;
+        }
+        public void Unlock()
+        {
+            IsLocked = false;
+            UpdatedAt = DateTime.UtcNow;
+        }
         // Phương thức cập nhật thông tin cá nhân (tên và email)
         public void UpdateProfile(string name, string email)
         {
